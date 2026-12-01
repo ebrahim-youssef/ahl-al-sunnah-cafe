@@ -16,7 +16,7 @@ export function About() {
             <div className="absolute -inset-3 rounded-[2rem] border border-gold/15 bg-gold/5" aria-hidden="true" />
             <div className="relative overflow-hidden rounded-[1.5rem] border border-border/50 shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
               <img
-                src="/images/about-cafe.jpg"
+                src="./images/about-cafe.jpg"
                 alt="أجواء كافيه أهل السنة"
                 loading="lazy"
                 decoding="async"

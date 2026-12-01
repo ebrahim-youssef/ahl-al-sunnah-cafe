@@ -23,7 +23,7 @@ export function Feedback() {
             <div className="mt-8 relative hidden sm:block">
               <div className="absolute -inset-3 rounded-[2rem] border border-gold/10" aria-hidden="true" />
               <img
-                src="/images/feedback.jpg"
+                src="./images/feedback.jpg"
                 alt="شاركنا رأيك"
                 loading="lazy"
                 decoding="async"

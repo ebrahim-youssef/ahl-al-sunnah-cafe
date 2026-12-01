@@ -9,7 +9,7 @@ export function Hero() {
     <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden pt-[var(--header-height)]">
       <div className="absolute inset-0">
         <img
-          src="/images/hero-coffee.jpg"
+          src="./images/hero-coffee.jpg"
           alt=""
           aria-hidden="true"
           className="h-full w-full object-cover object-center"
