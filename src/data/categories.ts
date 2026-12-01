@@ -6,5 +6,4 @@ export const categories: Category[] = [
   { id: 'coffee', name: 'القهوة', slug: 'coffee', order: 3 },
   { id: 'juices', name: 'العصائر', slug: 'juices', order: 4 },
   { id: 'desserts', name: 'الحلويات', slug: 'desserts', order: 5 },
-  { id: 'snacks', name: 'الوجبات الخفيفة', slug: 'snacks', order: 6 },
 ]

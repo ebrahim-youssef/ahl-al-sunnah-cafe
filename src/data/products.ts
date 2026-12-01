@@ -87,13 +87,4 @@ export const products: Product[] = [
     description: 'وصف قصير للمنتج يوضع هنا',
     available: true,
   },
-  {
-    id: 'sample-snack-1',
-    name: 'اسم المنتج',
-    categoryId: 'snacks',
-    price: 0,
-    image: './images/menu-placeholder-4.jpg',
-    description: 'وصف قصير للمنتج يوضع هنا',
-    available: true,
-  },
 ]
