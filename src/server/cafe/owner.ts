@@ -34,6 +34,7 @@ const WRONG_SETUP_CODE = 'رمز الإعداد غير صحيح'
 const WRONG_CREDENTIALS = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
 
 export const MIN_PASSWORD_LENGTH = 8
+export const PASSWORD_TOO_SHORT = `كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل`
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
@@ -65,9 +66,7 @@ export function ownerOperations({ db, clock, secrets }: CafeContext) {
       }
       const email = normalizeEmail(input.email)
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: 'البريد الإلكتروني غير صحيح' }
-      if (input.password.length < MIN_PASSWORD_LENGTH) {
-        return { ok: false, message: `كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل` }
-      }
+      if (input.password.length < MIN_PASSWORD_LENGTH) return { ok: false, message: PASSWORD_TOO_SHORT }
       const salt = randomHex(16)
       const created = await db
         .insert(owner)

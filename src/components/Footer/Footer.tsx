@@ -38,7 +38,7 @@ export function Footer({ cafeDetails }: { cafeDetails: CafeDetails }) {
               </div>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-7 text-text-muted">
-              {cafeDetails.tagline}. نسعد بزيارتكم ونحرص على تقديم تجربة راقية تناسب كل لحظة.
+              {cafeDetails.tagline && `${cafeDetails.tagline}. `}نسعد بزيارتكم ونحرص على تقديم تجربة راقية تناسب كل لحظة.
             </p>
           </div>
 
