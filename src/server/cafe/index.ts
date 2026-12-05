@@ -1,10 +1,12 @@
 import { createCafeContext, type CafeDeps } from './context'
 import { cafeDetailsOperations } from './cafe-details'
+import { feedbackOperations } from './feedback'
 import { menuOperations } from './menu'
 import { ownerOperations } from './owner'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails } from './cafe-details'
+export type { FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
 export type { OwnerSession, OwnerSetupInput, OwnerSetupResult, SignedInOwner, SignInInput, SignInResult } from './owner'
 
@@ -18,6 +20,7 @@ export function createCafe(deps: CafeDeps) {
   return {
     ...menuOperations(ctx),
     ...cafeDetailsOperations(ctx),
+    ...feedbackOperations(ctx),
     ...ownerOperations(ctx),
   }
 }

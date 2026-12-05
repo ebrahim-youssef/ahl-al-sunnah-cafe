@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 // Drizzle schema for the café's D1 database. After changing it, run `npm run db:generate`
 // and commit the new migration in migrations/.
@@ -48,6 +48,37 @@ export const settings = sqliteTable(
     workingHours: text('working_hours').notNull().default(''),
   },
   (t) => [check('settings_singleton', sql`${t.id} = 1`)],
+)
+
+/** Stored Feedback Type values: Suggestion, Complaint, General Feedback («رأي عام»). */
+export const feedbackTypes = ['suggestion', 'complaint', 'general'] as const
+
+/** Feedback a Visitor sent. Deletion is a hard delete. */
+export const feedback = sqliteTable(
+  'feedback',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    type: text('type', { enum: feedbackTypes }).notNull(),
+    /** 1 to 5 stars; required for General Feedback, optional otherwise. */
+    rating: integer('rating'),
+    message: text('message').notNull(),
+    /** '' when the Visitor gave none. */
+    name: text('name').notNull().default(''),
+    /** '' when the Visitor gave none. Never shown publicly. */
+    phone: text('phone').notNull().default(''),
+    /** Only General Feedback can carry Publishing Consent. */
+    publishingConsent: integer('publishing_consent', { mode: 'boolean' }).notNull().default(false),
+    /** Set by the Owner: Hidden Feedback can never become a Featured Review. */
+    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [
+    check('feedback_type', sql`${t.type} IN ('suggestion', 'complaint', 'general')`),
+    check('feedback_rating', sql`${t.rating} IS NULL OR ${t.rating} BETWEEN 1 AND 5`),
+    check('feedback_general_has_rating', sql`${t.type} <> 'general' OR ${t.rating} IS NOT NULL`),
+    check('feedback_consent_general_only', sql`${t.type} = 'general' OR ${t.publishingConsent} = 0`),
+    index('feedback_created_at').on(t.createdAt),
+  ],
 )
 
 /** Id of the only Owner row: the CHECK makes a second Owner impossible. */

@@ -25,8 +25,8 @@ export interface SignedInOwner {
   email: string
 }
 
-export type OwnerSetupResult = { ok: true } | { ok: false; error: string }
-export type SignInResult = { ok: true; session: OwnerSession } | { ok: false; error: string }
+export type OwnerSetupResult = { ok: true } | { ok: false; message: string }
+export type SignInResult = { ok: true; session: OwnerSession } | { ok: false; message: string }
 
 const SETUP_CLOSED = 'تم إعداد حساب المالك بالفعل'
 const WRONG_SETUP_CODE = 'رمز الإعداد غير صحيح'
@@ -59,14 +59,14 @@ export function ownerOperations({ db, clock, secrets }: CafeContext) {
 
     /** Creates the Owner once, guarded by the Setup Code (ADR 0003). */
     async performOwnerSetup(input: OwnerSetupInput): Promise<OwnerSetupResult> {
-      if (await ownerExists()) return { ok: false, error: SETUP_CLOSED }
+      if (await ownerExists()) return { ok: false, message: SETUP_CLOSED }
       if (!secrets.setupCode || !(await secretsMatch(input.setupCode, secrets.setupCode))) {
-        return { ok: false, error: WRONG_SETUP_CODE }
+        return { ok: false, message: WRONG_SETUP_CODE }
       }
       const email = normalizeEmail(input.email)
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'البريد الإلكتروني غير صحيح' }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: 'البريد الإلكتروني غير صحيح' }
       if (input.password.length < MIN_PASSWORD_LENGTH) {
-        return { ok: false, error: `كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل` }
+        return { ok: false, message: `كلمة المرور يجب أن تكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل` }
       }
       const salt = randomHex(16)
       const created = await db
@@ -81,19 +81,19 @@ export function ownerOperations({ db, clock, secrets }: CafeContext) {
         // Two simultaneous setups: the singleton id lets only the first one in.
         .onConflictDoNothing()
         .returning({ id: owner.id })
-      if (created.length === 0) return { ok: false, error: SETUP_CLOSED }
+      if (created.length === 0) return { ok: false, message: SETUP_CLOSED }
       return { ok: true }
     },
 
     /** Opens a session lasting SESSION_LIFETIME_MS when the email and password are the Owner's. */
     async signIn(input: SignInInput): Promise<SignInResult> {
       const [row] = await db.select().from(owner).where(eq(owner.id, OWNER_ID))
-      if (!row) return { ok: false, error: WRONG_CREDENTIALS }
+      if (!row) return { ok: false, message: WRONG_CREDENTIALS }
       // Hash even when the email is wrong, so both failures take the same time.
       const passwordHash = await hashPassword(input.password, row.salt)
       const emailMatches = normalizeEmail(input.email) === row.email
       if (!(await secretsMatch(passwordHash, row.passwordHash)) || !emailMatches) {
-        return { ok: false, error: WRONG_CREDENTIALS }
+        return { ok: false, message: WRONG_CREDENTIALS }
       }
       return { ok: true, session: await startSession() }
     },

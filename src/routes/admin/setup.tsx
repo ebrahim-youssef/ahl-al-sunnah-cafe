@@ -35,7 +35,7 @@ function OwnerSetupPage() {
         },
       })
       if (!result.ok) {
-        setError(result.error)
+        setError(result.message)
         return
       }
       await router.navigate({ to: '/admin' })

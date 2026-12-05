@@ -28,7 +28,7 @@ function SignInPage() {
         data: { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') },
       })
       if (!result.ok) {
-        setError(result.error)
+        setError(result.message)
         return
       }
       await router.navigate({ to: '/admin' })

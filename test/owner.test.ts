@@ -19,7 +19,7 @@ describe('Owner Setup', () => {
     const { cafe } = createTestCafe()
 
     for (const setupCode of ['wrong-code', '']) {
-      expect(await cafe.performOwnerSetup({ setupCode, ...owner })).toEqual({ ok: false, error: 'رمز الإعداد غير صحيح' })
+      expect(await cafe.performOwnerSetup({ setupCode, ...owner })).toEqual({ ok: false, message: 'رمز الإعداد غير صحيح' })
     }
 
     expect(await cafe.isOwnerSetupOpen()).toBe(true)
@@ -30,11 +30,11 @@ describe('Owner Setup', () => {
 
     expect(await cafe.performOwnerSetup({ setupCode: SETUP_CODE, email: 'not-an-email', password: owner.password })).toEqual({
       ok: false,
-      error: 'البريد الإلكتروني غير صحيح',
+      message: 'البريد الإلكتروني غير صحيح',
     })
     expect(await cafe.performOwnerSetup({ setupCode: SETUP_CODE, email: owner.email, password: '1234567' })).toEqual({
       ok: false,
-      error: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
+      message: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
     })
     expect(await cafe.isOwnerSetupOpen()).toBe(true)
   })
@@ -45,7 +45,7 @@ describe('Owner Setup', () => {
 
     const second = await cafe.performOwnerSetup({ setupCode: SETUP_CODE, email: 'intruder@example.com', password: 'another password' })
 
-    expect(second).toEqual({ ok: false, error: 'تم إعداد حساب المالك بالفعل' })
+    expect(second).toEqual({ ok: false, message: 'تم إعداد حساب المالك بالفعل' })
   })
 })
 
@@ -56,13 +56,13 @@ describe('Sign In', () => {
 
     const result = await cafe.signIn({ email: '  Owner@Example.com ', password: owner.password })
 
-    if (!result.ok) throw new Error(result.error)
+    if (!result.ok) throw new Error(result.message)
     expect(await cafe.resolveSession(result.session.token)).toEqual({ email: 'owner@example.com' })
   })
 
   it('with a wrong password, an unknown email, or before Owner Setup gives the same generic Arabic error', async () => {
     const { cafe } = createTestCafe()
-    const generic = { ok: false, error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' }
+    const generic = { ok: false, message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' }
     expect(await cafe.signIn(owner)).toEqual(generic)
 
     await cafe.performOwnerSetup({ setupCode: SETUP_CODE, ...owner })
@@ -85,7 +85,7 @@ describe('Owner session', () => {
     const { cafe, clock } = createTestCafe({ now: '2026-03-01T12:00:00Z' })
     await cafe.performOwnerSetup({ setupCode: SETUP_CODE, ...owner })
     const result = await cafe.signIn(owner)
-    if (!result.ok) throw new Error(result.error)
+    if (!result.ok) throw new Error(result.message)
     return { cafe, clock, session: result.session }
   }
 
@@ -103,7 +103,7 @@ describe('Owner session', () => {
   it('ends on Sign Out, leaving the Owner’s other sessions signed in', async () => {
     const { cafe, session } = await signedIn()
     const otherDevice = await cafe.signIn(owner)
-    if (!otherDevice.ok) throw new Error(otherDevice.error)
+    if (!otherDevice.ok) throw new Error(otherDevice.message)
 
     await cafe.signOut(session.token)
 
