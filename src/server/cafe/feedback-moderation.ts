@@ -1,5 +1,5 @@
 import { and, count, desc, eq, getTableColumns, sql } from 'drizzle-orm'
-import { feedback, feedbackTypes } from '../schema'
+import { featuredPick, feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
 import { isEligibleForFeaturedReviews } from './featured-reviews'
 import type { FeedbackType, StoredFeedback } from './feedback'
@@ -11,6 +11,8 @@ export const FEEDBACK_PAGE_SIZE = 20
 export interface FeedbackEntry extends StoredFeedback {
   /** General Feedback with Publishing Consent, not Hidden: it may become a Featured Review. */
   eligibleForFeaturedReviews: boolean
+  /** One of the Owner's Manual picks. */
+  featured: boolean
 }
 
 /** What the Owner asks the Feedback list for. Arrives untrusted from the browser. */
@@ -41,7 +43,11 @@ export interface FeedbackList {
 
 export function feedbackModerationOperations({ db }: CafeContext) {
   async function setHidden(id: number, hidden: boolean): Promise<ModerationResult> {
-    const updated = await db.update(feedback).set({ hidden }).where(eq(feedback.id, id)).returning({ id: feedback.id })
+    const update = db.update(feedback).set({ hidden }).where(eq(feedback.id, id)).returning({ id: feedback.id })
+    // Hidden Feedback drops out of the Owner's Manual picks for good.
+    const [updated] = hidden
+      ? await db.batch([update, db.delete(featuredPick).where(eq(featuredPick.feedbackId, id))])
+      : [await update]
     return updated.length ? { ok: true } : NOT_FOUND
   }
 
@@ -56,8 +62,10 @@ export function feedbackModerationOperations({ db }: CafeContext) {
         .select({
           ...getTableColumns(feedback),
           eligibleForFeaturedReviews: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
+          featured: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
         })
         .from(feedback)
+        .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
         .where(matching)
         .orderBy(desc(feedback.createdAt), desc(feedback.id))
         .limit(FEEDBACK_PAGE_SIZE)

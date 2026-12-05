@@ -1,5 +1,5 @@
-import { and, desc, eq } from 'drizzle-orm'
-import { SETTINGS_ID, feedback, selectionModes, settings } from '../schema'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { SETTINGS_ID, featuredPick, feedback, selectionModes, settings } from '../schema'
 import type { CafeContext, Db } from './context'
 
 /** At most this many Featured Reviews are shown at a time. */
@@ -54,21 +54,82 @@ const selectors: Record<SelectionMode, (db: Db) => Promise<FeaturedRow[]>> = {
       .where(isEligibleForFeaturedReviews)
       .orderBy(desc(feedback.rating), desc(feedback.createdAt), desc(feedback.id))
       .limit(FEATURED_REVIEWS_LIMIT),
-  // The Owner's picks arrive with Manual mode (#11): eligible picks in pick order, no top-up.
-  // Until then there are no picks, so Manual mode shows nothing.
-  manual: async () => [],
+  /** The Owner's picks, in pick order, with no top-up. */
+  manual: (db) =>
+    db
+      .select(featuredColumns)
+      .from(featuredPick)
+      .innerJoin(feedback, eq(featuredPick.feedbackId, feedback.id))
+      .where(isEligibleForFeaturedReviews)
+      .orderBy(asc(featuredPick.id))
+      .limit(FEATURED_REVIEWS_LIMIT),
+}
+
+/** Outcome of an Owner action on Featured Reviews; `message` is Arabic text to show the Owner. */
+export type FeaturedReviewsResult = { ok: true } | { ok: false; message: string }
+
+const UNKNOWN_MODE: FeaturedReviewsResult = { ok: false, message: 'طريقة الاختيار غير معروفة.' }
+const NOT_FOUND: FeaturedReviewsResult = { ok: false, message: 'لم يتم العثور على هذه الرسالة. ربما حُذفت.' }
+const NOT_ELIGIBLE: FeaturedReviewsResult = {
+  ok: false,
+  message: 'لا يمكن تمييز هذه الرسالة: يجب أن تكون رأيًا عامًا وافق صاحبه على نشره، وغير مخفية.',
+}
+const TOO_MANY_PICKS: FeaturedReviewsResult = {
+  ok: false,
+  message: 'يمكنك اختيار خمسة آراء مميزة كحد أقصى. ألغِ تمييز رأي آخر أولًا.',
 }
 
 export function featuredReviewsOperations({ db }: CafeContext) {
+  async function getSelectionMode(): Promise<SelectionMode> {
+    const [row] = await db
+      .select({ selectionMode: settings.selectionMode })
+      .from(settings)
+      .where(eq(settings.id, SETTINGS_ID))
+    return row?.selectionMode ?? 'automatic'
+  }
+
   return {
     /** What the homepage shows: up to five Featured Reviews, chosen by the current Selection Mode. */
     async getFeaturedReviews(): Promise<FeaturedReview[]> {
-      const [row] = await db
-        .select({ selectionMode: settings.selectionMode })
-        .from(settings)
-        .where(eq(settings.id, SETTINGS_ID))
-      const rows = await selectors[row?.selectionMode ?? 'automatic'](db)
+      const rows = await selectors[await getSelectionMode()](db)
       return rows.map(toFeaturedReview)
+    },
+
+    /** Automatic or Manual. */
+    getSelectionMode,
+
+    /** Switches between Automatic and Manual. Picks are kept either way. Input is untrusted. */
+    async setSelectionMode(mode: SelectionMode): Promise<FeaturedReviewsResult> {
+      if (!selectionModes.includes(mode)) return UNKNOWN_MODE
+      await db.update(settings).set({ selectionMode: mode }).where(eq(settings.id, SETTINGS_ID))
+      return { ok: true }
+    },
+
+    /** Adds eligible Feedback to the Owner's Manual picks. */
+    async pickFeaturedReview(feedbackId: number): Promise<FeaturedReviewsResult> {
+      const [target] = await db
+        .select({
+          eligible: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
+          picked: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
+        })
+        .from(feedback)
+        .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
+        .where(eq(feedback.id, feedbackId))
+      if (!target) return NOT_FOUND
+      if (!target.eligible) return NOT_ELIGIBLE
+      if (target.picked) return { ok: true }
+      // One statement, so two picks at once can't both slip under the limit.
+      const inserted = await db.run(sql`
+        INSERT INTO ${featuredPick} (${sql.identifier(featuredPick.feedbackId.name)})
+        SELECT ${feedbackId}
+        WHERE (SELECT count(*) FROM ${featuredPick}) < ${FEATURED_REVIEWS_LIMIT}`)
+      return inserted.meta.changes ? { ok: true } : TOO_MANY_PICKS
+    },
+
+    /** Removes Feedback from the Owner's Manual picks; unpicking something not picked is fine. */
+    async unpickFeaturedReview(feedbackId: number): Promise<FeaturedReviewsResult> {
+      await db.delete(featuredPick).where(eq(featuredPick.feedbackId, feedbackId))
+      return { ok: true }
     },
   }
 }

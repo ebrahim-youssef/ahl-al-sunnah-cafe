@@ -10,7 +10,7 @@ import { ownerPasswordOperations } from './owner-password'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails, UpdateCafeDetailsResult } from './cafe-details'
-export type { FeaturedReview, SelectionMode } from './featured-reviews'
+export type { FeaturedReview, FeaturedReviewsResult, SelectionMode } from './featured-reviews'
 export type { FeedbackStatistics, Star } from './feedback-statistics'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { FeedbackEntry, FeedbackList, FeedbackListFilters, ModerationResult } from './feedback-moderation'

@@ -44,6 +44,7 @@ describe('listing Feedback', () => {
           hidden: false,
           createdAt: new Date('2026-03-04T12:35:00Z'),
           eligibleForFeaturedReviews: false,
+          featured: false,
         },
         {
           id: older,
@@ -56,6 +57,7 @@ describe('listing Feedback', () => {
           hidden: false,
           createdAt: new Date('2026-03-04T12:30:00Z'),
           eligibleForFeaturedReviews: true,
+          featured: false,
         },
       ],
       page: 1,

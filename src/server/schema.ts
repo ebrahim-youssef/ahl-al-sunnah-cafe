@@ -82,6 +82,19 @@ export const feedback = sqliteTable(
 )
 
 /**
+ * The Owner's Manual picks for Featured Reviews, at most five (enforced in cafe/featured-reviews.ts).
+ * `id` gives the pick order. Kept across Selection Mode switches; a pick goes away when its
+ * Feedback is Hidden (cafe/feedback-moderation.ts) or deleted (cascade).
+ */
+export const featuredPick = sqliteTable('featured_pick', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  feedbackId: integer('feedback_id')
+    .notNull()
+    .unique()
+    .references(() => feedback.id, { onDelete: 'cascade' }),
+})
+
+/**
  * One row per stored Feedback, used to rate-limit Visitors (see cafe/feedback-rate-limit.ts).
  * Holds only a keyed HMAC hash of the Visitor's IP, never the IP itself; rows older than
  * 24 hours are purged.
