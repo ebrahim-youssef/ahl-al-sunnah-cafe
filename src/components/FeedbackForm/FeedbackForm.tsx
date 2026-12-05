@@ -1,12 +1,13 @@
 import { AlertCircle, CheckCircle2, Loader2, MessageSquareHeart, Send, Star } from 'lucide-react'
+import { useServerFn } from '@tanstack/react-start'
 import { useEffect, useState, type FormEvent } from 'react'
-import { submitFeedback } from '../../services/feedback'
-import type { FeedbackType } from '../../types'
+import type { FeedbackType } from '../../server/cafe'
+import { sendFeedback } from '../../server/feedback.functions'
 
 const feedbackTypes: { value: FeedbackType; label: string }[] = [
   { value: 'suggestion', label: 'اقتراح' },
   { value: 'complaint', label: 'شكوى' },
-  { value: 'review', label: 'تقييم عام' },
+  { value: 'general', label: 'رأي عام' },
 ]
 
 export function FeedbackForm() {
@@ -16,9 +17,13 @@ export function FeedbackForm() {
   const [rating, setRating] = useState(0)
   const [hoverRating, setHoverRating] = useState(0)
   const [message, setMessage] = useState('')
+  const [publishingConsent, setPublishingConsent] = useState(false)
+  const submitFeedback = useServerFn(sendFeedback)
+  const isGeneral = type === 'general'
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
-  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
+  // The Workers runtime has a `navigator` without `onLine`, so check for a browser window instead.
+  const [online, setOnline] = useState(typeof window === 'undefined' ? true : navigator.onLine)
 
   useEffect(() => {
     const on = () => setOnline(true)
@@ -31,21 +36,10 @@ export function FeedbackForm() {
     }
   }, [])
 
-  const validate = () => {
-    if (!message.trim()) return 'يرجى كتابة رسالتك قبل الإرسال.'
-    if (message.trim().length < 10) return 'يرجى كتابة رسالة أوضح (10 أحرف على الأقل).'
-    if (phone.trim() && !/^[0-9+\s-]{8,15}$/.test(phone.trim())) return 'يرجى إدخال رقم هاتف صحيح أو ترك الحقل فارغًا.'
-    return null
-  }
-
+  // Validation runs on the server (Café module), which answers with the Arabic message to show.
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setStatus(null)
-    const err = validate()
-    if (err) {
-      setStatus({ ok: false, text: err })
-      return
-    }
     if (!online) {
       setStatus({ ok: false, text: 'لا يوجد اتصال بالإنترنت حاليًا. تم الاحتفاظ برسالتك، يرجى المحاولة بعد عودة الاتصال.' })
       return
@@ -53,11 +47,14 @@ export function FeedbackForm() {
     setSubmitting(true)
     try {
       const res = await submitFeedback({
-        type,
-        name: name.trim(),
-        phone: phone.trim(),
-        rating,
-        message: message.trim(),
+        data: {
+          type,
+          name,
+          phone,
+          rating: rating || null,
+          message,
+          publishingConsent: isGeneral && publishingConsent,
+        },
       })
       if (res.ok) {
         setStatus({ ok: true, text: res.message })
@@ -65,6 +62,7 @@ export function FeedbackForm() {
         setName('')
         setPhone('')
         setRating(0)
+        setPublishingConsent(false)
         setType('suggestion')
       } else {
         setStatus({ ok: false, text: res.message })
@@ -84,7 +82,7 @@ export function FeedbackForm() {
         </div>
         <div>
           <p className="font-bold text-text">شاركنا رأيك</p>
-          <p className="text-sm text-text-muted">رسالتك تصل إلى إدارة الكافيه مباشرة عند ربط الخدمة.</p>
+          <p className="text-sm text-text-muted">رسالتك تصل إلى إدارة الكافيه مباشرة.</p>
         </div>
       </div>
 
@@ -143,7 +141,9 @@ export function FeedbackForm() {
         </div>
 
         <div>
-          <span className="mb-2 block text-sm font-semibold text-text">تقييم التجربة</span>
+          <span className="mb-2 block text-sm font-semibold text-text">
+            تقييم التجربة {!isGeneral && <span className="font-normal text-text-muted">(اختياري)</span>}
+          </span>
           <div className="flex items-center gap-1" role="radiogroup" aria-label="التقييم من 1 إلى 5 نجوم">
             {[1, 2, 3, 4, 5].map((n) => {
               const active = n <= (hoverRating || rating)
@@ -176,9 +176,23 @@ export function FeedbackForm() {
             onChange={(e) => setMessage(e.target.value)}
             rows={5}
             className="w-full resize-y rounded-xl border border-border/60 bg-bg/30 px-4 py-3 text-text placeholder:text-text-muted/50 focus:border-gold/60 focus:outline-none"
-            placeholder="اكتب اقتراحك أو شكواك أو تقييمك هنا..."
+            placeholder="اكتب اقتراحك أو شكواك أو رأيك هنا..."
           />
         </label>
+
+        {isGeneral && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 bg-bg/20 px-4 py-3">
+            <input
+              type="checkbox"
+              checked={publishingConsent}
+              onChange={(e) => setPublishingConsent(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-gold)]"
+            />
+            <span className="text-sm leading-7 text-text-muted">
+              أوافق على نشر رأيي على الموقع (يظهر اسمي الأول فقط، ولا يُنشر رقم هاتفي أبدًا).
+            </span>
+          </label>
+        )}
 
         {status && (
           <div

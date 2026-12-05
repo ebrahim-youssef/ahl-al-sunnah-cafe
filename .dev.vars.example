@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development.
+# In production, set each one with `npx wrangler secret put <NAME>`.
+SETUP_CODE=change-me
+# HMAC key for hashing Visitor IPs (Feedback rate limit). Use a long random value, e.g. `openssl rand -hex 32`.
+IP_HASH_SECRET=change-me

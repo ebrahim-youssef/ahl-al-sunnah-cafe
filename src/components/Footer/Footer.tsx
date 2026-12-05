@@ -1,5 +1,5 @@
 import { Coffee, MessageCircle } from 'lucide-react'
-import { siteConfig } from '../../data/site'
+import type { CafeDetails } from '../../server/cafe'
 import { FacebookIcon, InstagramIcon } from '../icons/BrandIcons'
 
 const quickLinks = [
@@ -10,12 +10,12 @@ const quickLinks = [
   { label: 'تواصل معنا', href: '#contact' },
 ]
 
-export function Footer() {
+export function Footer({ cafeDetails }: { cafeDetails: CafeDetails }) {
   const year = new Date().getFullYear()
   const socials = [
-    { label: 'WhatsApp', href: siteConfig.whatsapp, icon: MessageCircle },
-    { label: 'Facebook', href: siteConfig.facebook, icon: FacebookIcon },
-    { label: 'Instagram', href: siteConfig.instagram, icon: InstagramIcon },
+    { label: 'WhatsApp', href: cafeDetails.whatsapp, icon: MessageCircle },
+    { label: 'Facebook', href: cafeDetails.facebook, icon: FacebookIcon },
+    { label: 'Instagram', href: cafeDetails.instagram, icon: InstagramIcon },
   ].filter((s) => s.href)
 
   const go = (href: string) => {
@@ -33,12 +33,12 @@ export function Footer() {
                 <Coffee size={20} strokeWidth={1.8} />
               </span>
               <div>
-                <p className="text-xl font-bold text-text">{siteConfig.name}</p>
+                <p className="text-xl font-bold text-text">{cafeDetails.name}</p>
                 <p className="text-xs text-gold/75">Ahl Al-Sunnah Café</p>
               </div>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-7 text-text-muted">
-              قهوة طيبة .. في أجواء مميزة. نسعد بزيارتكم ونحرص على تقديم تجربة راقية تناسب كل لحظة.
+              {cafeDetails.tagline && `${cafeDetails.tagline}. `}نسعد بزيارتكم ونحرص على تقديم تجربة راقية تناسب كل لحظة.
             </p>
           </div>
 
@@ -88,7 +88,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/40 pt-6 text-center text-xs text-text-muted/80 sm:flex-row sm:text-right">
-          <p>© {year} {siteConfig.name}. جميع الحقوق محفوظة.</p>
+          <p>© {year} {cafeDetails.name}. جميع الحقوق محفوظة.</p>
           <p>صُنع بعناية لتجربة رقمية راقية.</p>
         </div>
       </div>

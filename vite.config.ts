@@ -1,16 +1,38 @@
-import react from '@vitejs/plugin-react'
+import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
-import { VitePWA } from 'vite-plugin-pwa'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import { defineConfig, type Plugin } from 'vite'
+import { VitePWA, type VitePluginPWAAPI } from 'vite-plugin-pwa'
+
+// vite-plugin-pwa's own closeBundle never writes sw.js under TanStack Start's
+// multi-environment build (client + ssr), so generate it once after all environments are built.
+function pwaAfterBuildApp(): Plugin {
+  return {
+    name: 'pwa-after-build-app',
+    apply: 'build',
+    buildApp: {
+      order: 'post',
+      async handler(builder) {
+        const pwa = builder.config.plugins.find((p) => p.name === 'vite-plugin-pwa')
+        await (pwa?.api as VitePluginPWAAPI | undefined)?.generateSW()
+      },
+    },
+  }
+}
 
 export default defineConfig({
-  base: './',
   plugins: [
-    react(),
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),
+    tanstackStart(),
+    viteReact(),
     VitePWA({
+      // Static assets live in dist/client; the worker lives in dist/server.
+      outDir: 'dist/client',
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'images/*.{png,jpg,jpeg,webp,avif,svg}'],
+      // No index.html to inject into: the manifest link and registerSW live in src/routes/__root.tsx.
+      injectRegister: false,
       manifest: {
         name: 'كافيه أهل السنة',
         short_name: 'أهل السنة',
@@ -18,25 +40,25 @@ export default defineConfig({
         theme_color: '#160F0B',
         background_color: '#160F0B',
         display: 'standalone',
-        start_url: './',
-        scope: './',
+        start_url: '/',
+        scope: '/',
         lang: 'ar',
         dir: 'rtl',
         orientation: 'portrait-primary',
         categories: ['food', 'lifestyle'],
         icons: [
           {
-            src: './icons/pwa-192x192.png',
+            src: '/icons/pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: './icons/pwa-512x512.png',
+            src: '/icons/pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: './icons/pwa-maskable-512x512.png',
+            src: '/icons/pwa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -44,8 +66,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,avif,woff2}'],
-        navigateFallback: '/index.html',
+        // Static files only: pages, /admin and /_serverFn/* always go to the server.
+        globPatterns: ['**/*.{js,css,ico,png,svg,jpg,jpeg,webp,avif,woff2}'],
+        navigateFallback: null,
+        skipWaiting: true,
+        clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -79,6 +104,7 @@ export default defineConfig({
         enabled: false,
       },
     }),
+    pwaAfterBuildApp(),
   ],
   build: {
     sourcemap: false,

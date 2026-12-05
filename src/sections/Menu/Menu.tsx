@@ -1,27 +1,22 @@
 import { Search, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CategoryTabs } from '../../components/CategoryTabs/CategoryTabs'
-import { ProductCard } from '../../components/ProductCard/ProductCard'
-import { categories } from '../../data/categories'
-import { products } from '../../data/products'
+import { MenuItemCard } from '../../components/MenuItemCard/MenuItemCard'
 import { useInView } from '../../hooks/useInView'
+import type { PublicMenu } from '../../server/cafe'
 
-export function Menu() {
-  const [activeCategory, setActiveCategory] = useState('all')
+export function Menu({ menu }: { menu: PublicMenu }) {
+  const [activeCategory, setActiveCategory] = useState<number | 'all'>('all')
   const [query, setQuery] = useState('')
   const { ref, visible } = useInView<HTMLDivElement>()
 
-  const sortedCategories = useMemo(() => [...categories].sort((a, b) => a.order - b.order), [])
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return products.filter((p) => {
-      if (!p.available) return false
-      const byCat = activeCategory === 'all' || p.categoryId === activeCategory
-      const byQuery = !q || p.name.toLowerCase().includes(q) || (p.description?.toLowerCase().includes(q) ?? false)
-      return byCat && byQuery
-    })
-  }, [activeCategory, query])
+    return menu
+      .filter((category) => activeCategory === 'all' || category.id === activeCategory)
+      .flatMap((category) => category.menuItems)
+      .filter((item) => !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q))
+  }, [menu, activeCategory, query])
 
   return (
     <section id="menu" className="section-padding bg-[linear-gradient(180deg,#160f0b_0%,#1c130e_50%,#160f0b_100%)]">
@@ -39,7 +34,7 @@ export function Menu() {
 
           <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="md:flex-1">
-              <CategoryTabs categories={sortedCategories} active={activeCategory} onChange={setActiveCategory} />
+              <CategoryTabs categories={menu} active={activeCategory} onChange={setActiveCategory} />
             </div>
             <div className="relative w-full md:w-72">
               <Search size={16} className="absolute top-1/2 right-3 -translate-y-1/2 text-text-muted/60" />
@@ -56,8 +51,8 @@ export function Menu() {
 
           {filtered.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filtered.map((menuItem) => (
+                <MenuItemCard key={menuItem.id} menuItem={menuItem} />
               ))}
             </div>
           ) : (

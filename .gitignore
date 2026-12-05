@@ -26,3 +26,16 @@ dist-ssr
 # Local reference files (not part of the app)
 *.zip
 reference-design/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Cloudflare / Wrangler
+.wrangler
+.dev.vars*
+!.dev.vars.example
+*.tsbuildinfo
+
+# Playwright smoke test output
+test-results/
+playwright-report/

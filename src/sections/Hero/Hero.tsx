@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
+import type { CafeDetails } from '../../server/cafe'
 
-export function Hero() {
+export function Hero({ cafeDetails }: { cafeDetails: CafeDetails }) {
   const scrollToMenu = () => {
     document.querySelector('#menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -9,7 +10,7 @@ export function Hero() {
     <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden pt-[var(--header-height)]">
       <div className="absolute inset-0">
         <img
-          src="./images/hero-coffee.jpg"
+          src="/images/hero-coffee.jpg"
           alt=""
           aria-hidden="true"
           className="h-full w-full object-cover object-center"
@@ -28,10 +29,10 @@ export function Hero() {
             مرحبًا بك في
           </p>
           <h1 className="text-4xl font-extrabold leading-[1.2] text-text sm:text-5xl md:text-6xl lg:text-7xl">
-            <span className="gold-gradient-text">كافيه أهل السنة</span>
+            <span className="gold-gradient-text">{cafeDetails.heroTitle}</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-9 text-text-muted sm:text-xl md:text-2xl">
-            قهوة طيبة .. في أجواء مميزة
+            {cafeDetails.heroSubtitle}
           </p>
           <p className="mt-5 max-w-lg text-sm leading-8 text-text-muted/90 sm:text-base">
             استمتع بتجربة قهوة راقية في أجواء دافئة وهادئة، حيث كل تفصيل صُمّم ليمنحك لحظة مميزة.

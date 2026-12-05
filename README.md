@@ -4,10 +4,10 @@
 
 ## التقنيات
 
-- React + TypeScript
+- TanStack Start (React + TypeScript، مسارات مبنية على الملفات)
+- Cloudflare Workers (عبر Cloudflare Vite Plugin و Wrangler)
 - Vite
 - Tailwind CSS v4
-- React Router
 - Lucide React
 - Vite PWA Plugin
 
@@ -15,22 +15,53 @@
 
 ```bash
 npm install
-npm run dev
+cp .dev.vars.example .dev.vars   # الأسرار المحلية (SETUP_CODE و IP_HASH_SECRET)
+npm run db:migrate:local         # ينشئ قاعدة D1 المحلية ويضع البيانات المبدئية
+npm run dev                      # http://localhost:3000
 ```
 
-## البناء والمعاينة
+## البناء والمعاينة والفحص
 
 ```bash
-npm run build
-npm run preview
+npm run build      # يبني الموقع لـ Cloudflare Workers في dist/
+npm run preview    # يشغّل النسخة المبنية داخل Workers runtime
+npx wrangler dev   # بديل: يشغّل النسخة المبنية عبر Wrangler (بعد build)
+npm run typecheck
+npm run lint
+npm test           # اختبارات وحدة Café على D1 محلية (Vitest)
+npm run test:smoke # اختبار Playwright للمسار الرئيسي على النسخة المبنية عبر Wrangler
 ```
+
+`npm run test:smoke` يبني الموقع، ثم يشغّل `wrangler dev` على المنفذ 8799 بقاعدة D1 محلية جديدة (في `.wrangler/smoke-state`) وأسرار اختبار، ثم يشغّل اختبار `e2e/smoke.spec.ts` في Chromium بدون واجهة، ويوقف Wrangler في النهاية. يحتاج متصفح Playwright Chromium مثبتًا (`npx playwright install chromium` مرة واحدة إن لم يكن موجودًا).
+
+## النشر
+
+النشر على Cloudflare Workers فقط، والنشر التلقائي من الفرع `main` عبر Workers Builds.
+**دليل النشر خطوة بخطوة (إنشاء D1، الأسرار، الـ migrations، إنشاء حساب المالك، استعادة كلمة المرور): [docs/deploy.md](docs/deploy.md).**
+
+نشر يدوي من جهازك (بعد إعداد كل ما في الدليل):
+
+```bash
+npm run deploy     # build ثم wrangler deploy
+```
+
+## لوحة التحكم وحساب المالك
+
+- أول زيارة لـ `/admin` تفتح شاشة **إعداد حساب المالك**، وتتطلب **رمز الإعداد** (`SETUP_CODE`). محليًا تجده في `.dev.vars`، وفي الإنتاج: `npx wrangler secret put SETUP_CODE`.
+- بعد إنشاء المالك تُغلق شاشة الإعداد نهائيًا، ويسجّل المالك الدخول بالبريد وكلمة المرور (الجلسة 30 يومًا).
+- **تغيير كلمة المرور:** من صفحة **الإعدادات** في لوحة التحكم (`/admin/settings`). تتطلب كلمة المرور الحالية، ويُسجَّل الخروج من كل الأجهزة الأخرى بينما يبقى هذا الجهاز مسجّلًا.
+- **نسيت كلمة المرور؟** احذف حساب المالك وجلساته ليُفتح الإعداد من جديد (ما زال يتطلب رمز الإعداد)، ثم افتح `/admin` وأنشئ الحساب بكلمة مرور جديدة:
+
+```bash
+npx wrangler d1 execute DB --remote --command "DELETE FROM owner_session; DELETE FROM owner;"   # أو --local محليًا
+```
+
+  لا يمسّ هذا الأمر الفيدباك أو المنيو أو بيانات الكافيه.
 
 ## أين أضيف بياناتي الحقيقية؟
 
-- **المنتوِجات:** `src/data/products.ts`
-- **التصنيفات:** `src/data/categories.ts`
-- **اسم/بيانات التواصل:** `src/data/site.ts`
-- **ربط الفيدباك بـ Backend:** `src/services/feedback.ts` — غيّر قيمة `FEEDBACK_ENDPOINT` عند تجهيز الـ API.
+- **المنيو وبيانات الكافيه:** مخزّنة في قاعدة Cloudflare D1. البيانات المبدئية في `migrations/0001_seed.sql`، وسيعدّلها المالك من لوحة التحكم.
+- **تعديل الجداول:** عدّل `src/server/schema.ts` ثم `npm run db:generate` وأضف ملف الـ migration الناتج.
 
 > ملاحظة: لا يحتوي المشروع على منتجات أو أسعار أو بيانات اتصال حقيقية حتى الآن؛_all placeholder data يجب استبدالها قبل النشر الفعلي للكافيه.
 
@@ -40,12 +71,15 @@ npm run preview
 src/
   components/   مكونات قابلة لإعادة الاستخدام
   sections/     أقسام الصفحة
-  data/         بيانات المنيو والإعدادات
+  server/       وحدة Café (قواعد العمل) و schema قاعدة البيانات و server functions
   hooks/        Hooks مخصصة (PWA / Reveal)
-  services/     طبقة الربط بـ API
-  types/        الأنواع
-  App.tsx
-  main.tsx
+  routes/       مسارات TanStack Start (__root.tsx للـ head والصفحة، index.tsx للرئيسية)
+  router.tsx
+  routeTree.gen.ts  (يُولَّد تلقائيًا عند dev/build)
+  styles.css
+test/           اختبارات Vitest لوحدة Café
+e2e/            اختبار Playwright (smoke) للمسار الرئيسي
+migrations/     ملفات SQL لقاعدة D1 (يولّدها drizzle-kit)
 public/
   icons/        أيقونات PWA
   images/       صور الأقسام والمنيو
@@ -53,7 +87,8 @@ public/
 
 ## ملاحظات PWA
 
--يعمل بوضع Standalone عند التثبيت.
+- يعمل بوضع Standalone عند التثبيت.
 - زر "تثبيت التطبيق" يظهر في المتصفحات الداعمة، مع إرشادات iOS.
 - يتم تحديث التطبيق تلقائيًا عند توفر نسخة جديدة.
+- الـ Service Worker يخزّن الملفات الثابتة فقط؛ الصفحات و`/admin` وردود الخادم تُطلب دائمًا من الخادم.
 - الخدمة لا تدّعي إرسال الفيدباك بدون Backend أو اتصال إنترنت.
