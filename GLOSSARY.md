@@ -75,8 +75,14 @@ A named, ordered group of **Menu Items**, shown as a tab on the website.
 A single thing the café sells, with a name, price in whole Egyptian pounds, image, and availability, belonging to exactly one **Category**. An unavailable Menu Item is still shown, marked as not available.
 _Avoid_: Product (in conversation; the code currently says Product)
 
+## Café Details
+
+**Café Details**:
+The café's public identity and contact information shown on the website: name, tagline, hero text, address, phone, WhatsApp, social links, and working hours. Edited by the **Owner**.
+_Avoid_: Site config, settings
+
 ## Dashboard
 
 **Dashboard**:
-The private area of the website, in Arabic, where the **Owner** reads **Feedback**, sees its statistics, manages **Featured Reviews**, and edits the **Menu**.
+The private area of the website, in Arabic, where the **Owner** reads **Feedback**, sees its statistics, manages **Featured Reviews**, and edits the **Menu** and **Café Details**.
 _Avoid_: Admin panel, back office
