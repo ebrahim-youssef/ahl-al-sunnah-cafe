@@ -1,6 +1,7 @@
 import { and, count, eq, gt, lt } from 'drizzle-orm'
 import { feedbackRateLimit } from '../schema'
 import type { CafeContext } from './context'
+import { toHex } from './owner-crypto'
 
 /** At most this many Feedback per Visitor IP within any rolling window. */
 export const FEEDBACK_LIMIT = 3
@@ -49,6 +50,5 @@ async function hashIp(ip: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
     'sign',
   ])
-  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(ip))
-  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(ip)))
 }

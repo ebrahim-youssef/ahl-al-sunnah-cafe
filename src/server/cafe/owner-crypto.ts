@@ -4,7 +4,7 @@
 const PBKDF2_ITERATIONS = 100_000
 const encoder = new TextEncoder()
 
-function toHex(bytes: ArrayBuffer | Uint8Array): string {
+export function toHex(bytes: ArrayBuffer | Uint8Array): string {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
