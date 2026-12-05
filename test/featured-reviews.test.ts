@@ -1,4 +1,3 @@
-import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import type { Cafe, FeedbackSubmission } from '../src/server/cafe'
 import { createTestCafe, days } from './support/test-cafe'
@@ -14,11 +13,6 @@ async function sendGeneral(cafe: Cafe, overrides: Partial<FeedbackSubmission> = 
   })
   if (!result.ok) throw new Error(`Feedback refused: ${result.message}`)
   return result.feedback.id
-}
-
-// Replace with the Owner's Hide operation once Feedback moderation lands.
-async function hide(id: number) {
-  await env.DB.prepare('UPDATE feedback SET hidden = 1 WHERE id = ?').bind(id).run()
 }
 
 const idsOf = (reviews: { id: number }[]) => reviews.map((review) => review.id)
@@ -89,7 +83,7 @@ describe('Featured Review eligibility', () => {
     const { cafe } = createTestCafe()
     const hidden = await sendGeneral(cafe, { rating: 5 })
     const shown = await sendGeneral(cafe, { rating: 3 })
-    await hide(hidden)
+    await cafe.hideFeedback(hidden)
 
     expect(idsOf(await cafe.getFeaturedReviews())).toEqual([shown])
   })
@@ -129,7 +123,7 @@ describe('Automatic Selection Mode', () => {
       ids.push(await sendGeneral(cafe))
       clock.advance(days(1))
     }
-    await hide(ids[5])
+    await cafe.hideFeedback(ids[5])
 
     expect(idsOf(await cafe.getFeaturedReviews())).toEqual(ids.slice(0, 5).reverse())
   })
