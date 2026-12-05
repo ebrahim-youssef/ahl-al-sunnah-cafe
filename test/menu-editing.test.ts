@@ -175,15 +175,17 @@ describe('Menu Items', () => {
     expect(await cafe.getPublicMenu()).toEqual(before)
   })
 
-  it('accepts a price typed as text, including Arabic-Indic digits', async () => {
+  it('accepts a price typed as text, including Arabic-Indic and Persian digits', async () => {
     const { cafe } = createTestCafe()
     const [hot] = await cafe.getPublicMenu()
 
     const fromLatin = await cafe.addMenuItem({ ...latte, categoryId: hot.id, price: ' 60 ' })
     const fromArabic = await cafe.addMenuItem({ ...latte, categoryId: hot.id, price: '٧٥' })
+    const fromPersian = await cafe.addMenuItem({ ...latte, categoryId: hot.id, price: '۴۵' })
 
     expect(fromLatin).toMatchObject({ ok: true, menuItem: { price: 60 } })
     expect(fromArabic).toMatchObject({ ok: true, menuItem: { price: 75 } })
+    expect(fromPersian).toMatchObject({ ok: true, menuItem: { price: 45 } })
   })
 
   it('edits every field of a Menu Item, keeping its place in its Category', async () => {

@@ -1,5 +1,6 @@
 import { feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
+import { asText, isPhoneNumber, toWesternDigits } from './text'
 import { feedbackRateLimiter, RATE_LIMITED_MESSAGE } from './feedback-rate-limit'
 
 /** `suggestion` (اقتراح), `complaint` (شكوى) or `general` (رأي عام, General Feedback). */
@@ -103,16 +104,3 @@ export function feedbackOperations(ctx: CafeContext) {
 }
 
 const refuse = (message: string): SubmitFeedbackResult => ({ ok: false, message })
-
-/** Trimmed text, or '' for anything that is not a string. */
-const asText = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
-
-/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits become 0-9, as Visitors' keyboards may type either. */
-const toWesternDigits = (text: string) => text.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 0xf))
-
-/** Digits with optional spaces or dashes and an optional leading +, holding 8 to 15 digits. */
-const isPhoneNumber = (phone: string) => {
-  if (!/^\+?[0-9][0-9\s-]*$/.test(phone)) return false
-  const digits = phone.replace(/\D/g, '').length
-  return digits >= 8 && digits <= 15
-}

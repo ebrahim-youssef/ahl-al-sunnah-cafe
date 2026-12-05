@@ -2,6 +2,7 @@ import { and, asc, eq, max, notExists } from 'drizzle-orm'
 import { category, menuItem } from '../schema'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { CafeContext } from './context'
+import { asText, toWesternDigits } from './text'
 
 /** What the Owner types for a Category. Arrives untrusted from the network. */
 export interface CategoryInput {
@@ -55,7 +56,6 @@ const editedMenuItemColumns = {
 /** `message` is Arabic text to show the Owner either way. */
 export type MenuEditResult<T = object> = ({ ok: true; message: string } & T) | { ok: false; message: string }
 
-const asText = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const refuse = (message: string) => ({ ok: false as const, message })
 
 const CATEGORY_GONE = 'هذا القسم لم يعد موجودًا.'
@@ -78,11 +78,11 @@ function moveOnePlace(orderedIds: number[], id: number, direction: MoveDirection
 const PRICE_REFUSED = 'يرجى إدخال السعر بالجنيه كرقم صحيح (0 يعني «السعر عند الطلب»).'
 const IMAGE_LINK_REFUSED = 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'
 
-/** Whole pounds >= 0 from a number or typed text (Latin or Arabic-Indic digits), else null. */
+/** Whole pounds >= 0 from a number or typed text (Latin, Arabic-Indic or Persian digits), else null. */
 function wholePounds(value: unknown): number | null {
   if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : null
   if (typeof value !== 'string') return null
-  const digits = value.trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+  const digits = toWesternDigits(value.trim())
   if (!/^\d+$/.test(digits)) return null
   const price = Number(digits)
   return Number.isSafeInteger(price) ? price : null
