@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { DashboardPage } from '../../../components/Dashboard/DashboardPage'
+import { FeaturedReviewsPreview, SelectionModeSwitch } from '../../../components/Dashboard/FeaturedReviewsControls'
 import { FeedbackStatistics } from '../../../components/Dashboard/FeedbackStatistics'
 import { getOverview } from '../../../server/overview.functions'
 
@@ -9,7 +10,7 @@ export const Route = createFileRoute('/admin/_dashboard/')({
 })
 
 function OverviewPage() {
-  const { statistics } = Route.useLoaderData()
+  const { statistics, selectionMode, featuredReviews } = Route.useLoaderData()
   return (
     <DashboardPage title="نظرة عامة">
       <div className="space-y-8">
@@ -19,7 +20,18 @@ function OverviewPage() {
           </h2>
           <FeedbackStatistics statistics={statistics} />
         </section>
-        {/* Selection Mode and the Featured Reviews preview go here (#11). */}
+        <section aria-labelledby="selection-mode-title">
+          <h2 id="selection-mode-title" className="mb-3 text-lg font-bold text-text">
+            طريقة اختيار الآراء المميزة
+          </h2>
+          <SelectionModeSwitch selectionMode={selectionMode} />
+        </section>
+        <section aria-labelledby="featured-preview-title">
+          <h2 id="featured-preview-title" className="mb-3 text-lg font-bold text-text">
+            الآراء المميزة في الموقع الآن
+          </h2>
+          <FeaturedReviewsPreview selectionMode={selectionMode} reviews={featuredReviews} />
+        </section>
       </div>
     </DashboardPage>
   )

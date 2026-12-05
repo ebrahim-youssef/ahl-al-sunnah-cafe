@@ -1,7 +1,8 @@
 import { useServerFn } from '@tanstack/react-start'
-import { Eye, EyeOff, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Star, Trash2 } from 'lucide-react'
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import type { FeedbackEntry } from '../../server/cafe'
+import { pickFeaturedReview, unpickFeaturedReview } from '../../server/featured-reviews.functions'
 import { deleteFeedback, hideFeedback, unhideFeedback } from '../../server/feedback-moderation.functions'
 import { useFeedbackAction } from './useFeedbackAction'
 
@@ -53,6 +54,28 @@ export function HideFeedbackButton({ entry }: { entry: FeedbackEntry }) {
         icon={entry.hidden ? <Eye size={16} strokeWidth={1.8} /> : <EyeOff size={16} strokeWidth={1.8} />}
       >
         {entry.hidden ? 'إظهار' : 'إخفاء'}
+      </FeedbackActionButton>
+      <ActionError message={error} />
+    </>
+  )
+}
+
+/** Manual mode: pick / unpick Feedback as a Featured Review (up to five). */
+export function PickFeaturedReviewButton({ entry }: { entry: FeedbackEntry }) {
+  const pick = useServerFn(pickFeaturedReview)
+  const unpick = useServerFn(unpickFeaturedReview)
+  const { pending, error, run } = useFeedbackAction()
+  const toggle = () => run(() => (entry.featured ? unpick : pick)({ data: { id: entry.id } }))
+
+  return (
+    <>
+      <FeedbackActionButton
+        onClick={toggle}
+        disabled={pending}
+        aria-pressed={entry.featured}
+        icon={<Star size={16} strokeWidth={1.8} className={entry.featured ? 'fill-gold text-gold' : undefined} />}
+      >
+        {entry.featured ? 'إلغاء التمييز' : 'تمييز في الموقع'}
       </FeedbackActionButton>
       <ActionError message={error} />
     </>

@@ -10,7 +10,11 @@ const toId = (data: { id: number }) => ({ id: Number(data?.id) })
 export const getFeedbackList = createServerFn({ method: 'GET' })
   .middleware([requireOwner])
   .validator((data: FeedbackListFilters) => ({ type: data?.type, rating: data?.rating, page: data?.page }))
-  .handler(({ data, context }) => context.cafe.listFeedback(data))
+  .handler(async ({ data, context }) => ({
+    ...(await context.cafe.listFeedback(data)),
+    // The Manual-mode pick control only shows in Manual mode.
+    selectionMode: await context.cafe.getSelectionMode(),
+  }))
 
 export const hideFeedback = createServerFn({ method: 'POST' })
   .middleware([requireOwner])

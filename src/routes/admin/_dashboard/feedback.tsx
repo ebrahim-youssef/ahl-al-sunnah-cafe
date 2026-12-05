@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DashboardPage } from '../../../components/Dashboard/DashboardPage'
-import { DeleteFeedbackButton, HideFeedbackButton } from '../../../components/Dashboard/FeedbackActions'
+import { DeleteFeedbackButton, HideFeedbackButton, PickFeaturedReviewButton } from '../../../components/Dashboard/FeedbackActions'
 import { FeedbackEntryCard } from '../../../components/Dashboard/FeedbackEntryCard'
 import { feedbackTypeLabels } from '../../../components/Dashboard/feedbackTypeLabels'
 import type { FeedbackType } from '../../../server/cafe'
@@ -40,6 +40,7 @@ function FeedbackPage() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const filtered = search.type !== undefined || search.rating !== undefined
+  const manual = list.selectionMode === 'manual'
 
   // Changing a filter starts again from the first page.
   const setFilter = (filter: Pick<FeedbackSearch, 'type' | 'rating'>) =>
@@ -81,6 +82,12 @@ function FeedbackPage() {
         <p className="ms-auto text-sm text-text-muted">{list.total} رسالة</p>
       </div>
 
+      {manual && (
+        <p className="mb-5 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-text-muted">
+          طريقة الاختيار يدوية: اختر حتى خمسة آراء عامة وافق أصحابها على النشر لتظهر في الموقع.
+        </p>
+      )}
+
       {list.entries.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-card/40 p-6 text-center text-text-muted">
           {filtered ? 'لا توجد رسائل تطابق هذه التصفية.' : 'لم تصل أي رسائل بعد.'}
@@ -91,8 +98,12 @@ function FeedbackPage() {
             <li key={entry.id}>
               <FeedbackEntryCard
                 entry={entry}
+                showFeatured={manual}
                 actions={
                   <>
+                    {manual && (entry.eligibleForFeaturedReviews || entry.featured) && (
+                      <PickFeaturedReviewButton entry={entry} />
+                    )}
                     <HideFeedbackButton entry={entry} />
                     <DeleteFeedbackButton entry={entry} />
                   </>
