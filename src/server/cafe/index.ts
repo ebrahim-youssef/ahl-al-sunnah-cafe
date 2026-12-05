@@ -6,7 +6,7 @@ import { menuOperations } from './menu'
 import { ownerOperations } from './owner'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
-export type { CafeDetails } from './cafe-details'
+export type { CafeDetails, UpdateCafeDetailsResult } from './cafe-details'
 export type { FeaturedReview, SelectionMode } from './featured-reviews'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
