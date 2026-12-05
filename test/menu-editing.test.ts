@@ -161,6 +161,7 @@ describe('Menu Items', () => {
     ['a missing price', { price: '' }, 'يرجى إدخال السعر بالجنيه كرقم صحيح (0 يعني «السعر عند الطلب»).'],
     ['a malformed image link', { imageUrl: 'not a link' }, 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'],
     ['an image link that is not http(s)', { imageUrl: 'javascript:alert(1)' }, 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'],
+    ['a plain http image link', { imageUrl: 'http://example.com/latte.jpg' }, 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'],
     ['a protocol-relative image link', { imageUrl: '//evil.example/x.jpg' }, 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'],
     ['an empty image link', { imageUrl: '' }, 'يرجى إدخال رابط صورة صحيح يبدأ بـ https:// أو /.'],
     ['a Category that does not exist', { categoryId: 999 }, 'هذا القسم لم يعد موجودًا.'],

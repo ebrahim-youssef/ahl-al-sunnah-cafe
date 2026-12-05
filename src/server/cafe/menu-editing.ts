@@ -25,7 +25,7 @@ export interface MenuItemInput {
   name: string
   /** Whole Egyptian pounds; 0 means «السعر عند الطلب». */
   price: number | string
-  /** An http(s) link, or a path on this site such as `/images/latte.jpg`. */
+  /** An https link, or a path on this site such as `/images/latte.jpg`. */
   imageUrl: string
   description?: string
   /** Defaults to available. */
@@ -88,13 +88,12 @@ function wholePounds(value: unknown): number | null {
   return Number.isSafeInteger(price) ? price : null
 }
 
-/** An absolute http(s) URL, or a path on this site (never `//host` or `/\host`, which leave it). */
+/** An absolute https URL, or a path on this site (never `//host` or `/\host`, which leave it). */
 function isImageLink(link: string) {
   if (/\s/.test(link)) return false
   if (link.startsWith('/')) return !/^\/[/\\]/.test(link)
   try {
-    const url = new URL(link)
-    return url.protocol === 'https:' || url.protocol === 'http:'
+    return new URL(link).protocol === 'https:'
   } catch {
     return false
   }
