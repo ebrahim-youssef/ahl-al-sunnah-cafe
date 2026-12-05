@@ -4,6 +4,7 @@ import { Header } from '../components/Header/Header'
 import { InstallPrompt } from '../components/InstallPrompt/InstallPrompt'
 import { About } from '../sections/About/About'
 import { Contact } from '../sections/Contact/Contact'
+import { FeaturedReviews } from '../sections/FeaturedReviews/FeaturedReviews'
 import { Feedback } from '../sections/Feedback/Feedback'
 import { Hero } from '../sections/Hero/Hero'
 import { Menu } from '../sections/Menu/Menu'
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/')({
 })
 
 function HomePage() {
-  const { menu, cafeDetails } = Route.useLoaderData()
+  const { menu, cafeDetails, featuredReviews } = Route.useLoaderData()
   return (
     <>
       <Header cafeDetails={cafeDetails} />
@@ -23,6 +24,7 @@ function HomePage() {
         <Hero cafeDetails={cafeDetails} />
         <Menu menu={menu} />
         <About />
+        <FeaturedReviews reviews={featuredReviews} />
         <Feedback />
         <Contact cafeDetails={cafeDetails} />
       </main>

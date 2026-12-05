@@ -1,10 +1,12 @@
 import { createCafeContext, type CafeDeps } from './context'
 import { cafeDetailsOperations } from './cafe-details'
+import { featuredReviewsOperations } from './featured-reviews'
 import { feedbackOperations } from './feedback'
 import { menuOperations } from './menu'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails } from './cafe-details'
+export type { FeaturedReview, SelectionMode } from './featured-reviews'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
 
@@ -19,6 +21,7 @@ export function createCafe(deps: CafeDeps) {
     ...menuOperations(ctx),
     ...cafeDetailsOperations(ctx),
     ...feedbackOperations(ctx),
+    ...featuredReviewsOperations(ctx),
   }
 }
 
