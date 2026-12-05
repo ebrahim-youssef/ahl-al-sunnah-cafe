@@ -129,8 +129,14 @@ npx wrangler d1 execute DB --remote --command "SELECT name FROM category"
    | Project name (اسم الـ Worker) | `ahl-al-sunnah-cafe` — **يجب** أن يطابق `name` في `wrangler.jsonc`، وإلا يفشل البناء |
    | Production branch / Git branch | `main` |
    | Build command | `npm run build` |
-   | Deploy command | `npx wrangler deploy` |
+   | Deploy command | `npx wrangler d1 migrations apply DB --remote --force && npx wrangler deploy` |
    | Root directory (Path) | اتركه فارغًا (جذر المستودع `/`) |
+
+   أمر النشر هذا **يطبّق ملفات الـ migrations الجديدة على قاعدة البيانات أولًا، ثم ينشر الموقع**، فلا يعمل الكود الجديد أبدًا على جداول قديمة. إن فشل تطبيق الـ migrations لا يُنشر الموقع (يبقى الموقع السابق يعمل).
+
+   **صلاحية مهمة:** مفتاح الـ API الذي ينشئه Workers Builds تلقائيًا لا يملك صلاحية على D1. بعد إنشاء المشروع افتح <https://dash.cloudflare.com/profile/api-tokens>، وعدّل المفتاح الذي أنشأه Workers Builds (أو أنشئ مفتاحًا خاصًا واختره في إعدادات البناء ← **API token**)، وأضف الصلاحية: **Account ← D1 ← Edit**. بدونها يفشل أمر النشر برسالة صلاحيات (Authentication / not authorized).
+
+   إن لم ترغب في ذلك، يمكنك ترك أمر النشر `npx wrangler deploy` فقط، وتطبيق الـ migrations يدويًا من جهازك (انظر الخطوة ٩).
 
 5. إن ظهر خيار بناء الفروع الأخرى (**Builds for non-production branches** أو **Preview branches**)، **اتركه مغلقًا**: نسخ المعاينة تستخدم نفس قاعدة البيانات الحقيقية.
 6. اضغط **Save and Deploy** (أو **Deploy**) وانتظر حتى ينتهي البناء بنجاح.
@@ -204,7 +210,8 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM owner_session; DELETE
 ## ٩. التحديثات اللاحقة | Later updates
 
 - **تعديلات الكود:** ادفعها إلى `main` وسيُنشر الموقع تلقائيًا.
-- **ملف migration جديد** في مجلد `migrations/` (تغيير في الجداول): بعد سحب آخر نسخة، شغّل على جهازك:
+- **ملف migration جديد** في مجلد `migrations/` (تغيير في الجداول): إن كان أمر النشر في Workers Builds يطبّق الـ migrations (الخطوة ٥)، فلا تحتاج لفعل شيء؛ تُطبَّق تلقائيًا قبل النشر.
+- **الطريقة اليدوية (بديل):** إن كان أمر النشر `npx wrangler deploy` فقط، أو فشل التطبيق التلقائي، فبعد سحب آخر نسخة شغّل على جهازك:
 
   ```bash
   npm run build
@@ -219,6 +226,7 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM owner_session; DELETE
 | --- | --- |
 | فشل البناء برسالة `The name in your Wrangler configuration file ... must match the name of your Worker` | اسم الـ Worker في Cloudflare لا يطابق `"name": "ahl-al-sunnah-cafe"` في `wrangler.jsonc`. اجعلهما متطابقين. |
 | فشل النشر أو أوامر `--remote` بسبب قاعدة البيانات | تأكد أنك وضعت `database_id` الحقيقي (الخطوة ٣)، ودفعته إلى `main`، وشغّلت `npm run build` قبل أوامر `--remote`. |
+| فشل النشر في Workers Builds عند `d1 migrations apply` برسالة صلاحيات | مفتاح الـ API الخاص بالبناء ينقصه **D1 ← Edit**. أضفها (الخطوة ٥)، أو طبّق الـ migrations يدويًا (الخطوة ٩) واجعل أمر النشر `npx wrangler deploy`. |
 | الموقع يظهر بلا منيو | لم تُطبَّق الـ migrations على القاعدة الحقيقية. نفّذ الخطوة ٤. |
 | إرسال الرأي يفشل دائمًا | تأكد أن `IP_HASH_SECRET` موجود: `npx wrangler secret list`. |
 | «رمز الإعداد غير صحيح» | الرمز يجب أن يطابق `SETUP_CODE` تمامًا. إن لم تتذكره ضع رمزًا جديدًا بـ `npx wrangler secret put SETUP_CODE`. |
@@ -233,12 +241,13 @@ Run every command from the project folder, after `npm ci` and `npx wrangler logi
 2. **Apply migrations and the seed** (tables, placeholder Menu and Café Details, Selection Mode = Automatic): `npm run build`, then `npx wrangler d1 migrations apply DB --remote` (also `npm run db:migrate:remote`). Build first: after a build, Wrangler reads the config copy in `dist/server/wrangler.json`, so it must contain the real `database_id`.
 3. **Workers Builds:** Dashboard → Workers & Pages → Create application → GitHub → pick the repo.
    - Project name: `ahl-al-sunnah-cafe` (must equal `name` in `wrangler.jsonc`).
-   - Branch: `main`. Build command: `npm run build`. Deploy command: `npx wrangler deploy`. Root directory: empty (repo root).
+   - Branch: `main`. Build command: `npm run build`. Deploy command: `npx wrangler d1 migrations apply DB --remote --force && npx wrangler deploy` (applies pending remote D1 migrations, then deploys; a failed migration stops the deploy). Root directory: empty (repo root).
+   - The API token Workers Builds generates has no D1 permission: in My Profile → API Tokens, edit it (or create your own and pick it under the build's **API token** setting) to add **Account → D1 → Edit**. Fallback: set the deploy command to `npx wrangler deploy` and apply migrations by hand (step 7).
    - Keep non-production/preview branch builds off: they would share the production D1.
    - Every push to `main` then builds and deploys.
 4. **Secrets** (the only two the code reads, see `src/server/runtime.ts`): `npx wrangler secret put SETUP_CODE` and `npx wrangler secret put IP_HASH_SECRET`. Generate values with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Check with `npx wrangler secret list`. Or use the dashboard: Worker → Settings → Variables and Secrets → Add → Secret. Not as build variables.
 5. **Owner Setup:** open `https://ahl-al-sunnah-cafe.<your-subdomain>.workers.dev/admin`, enter the Setup Code, email and password (8+ characters). The setup screen then closes for good.
 6. **Password recovery:** `npx wrangler d1 execute DB --remote --command "DELETE FROM owner_session; DELETE FROM owner;"`, then open `/admin` and run Owner Setup again (Setup Code still required). Feedback, Menu and Café Details are untouched.
-7. **New migrations later:** `npm run build && npx wrangler d1 migrations apply DB --remote` before (or right after) pushing the code that needs them.
+7. **New migrations later:** applied automatically by the deploy command above. Manual fallback: `npm run build && npx wrangler d1 migrations apply DB --remote` before (or right after) pushing the code that needs them.
 
 To check the main flow locally before going live, run `npm run test:smoke` (see the README).
