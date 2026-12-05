@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
+import { text } from './input'
 import { readSessionToken, requireOwner } from './owner-auth'
-
-const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
 /** Change Password from Settings: this device stays signed in, every other device is signed out. */
 export const changePassword = createServerFn({ method: 'POST' })

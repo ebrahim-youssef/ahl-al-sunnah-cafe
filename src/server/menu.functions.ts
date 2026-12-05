@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
+import { text } from './input'
 import type { MenuItemInput, MoveDirection } from './cafe'
 import { requireOwner } from './owner-auth'
 
 // Dashboard Menu editor. Every function is Owner-only; the Café module validates the fields.
 
-const text = (value: unknown) => (typeof value === 'string' ? value : '')
 const direction = (value: unknown): MoveDirection => (value === 'earlier' ? 'earlier' : 'later')
 
 const menuItemInput = (data: Partial<MenuItemInput> | undefined): MenuItemInput => ({

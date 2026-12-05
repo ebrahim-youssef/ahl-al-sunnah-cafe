@@ -1,8 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
+import { text } from './input'
 import { clearSessionCookie, readSessionToken, requireOwner, setSessionCookie } from './owner-auth'
 import { getCafe } from './runtime'
-
-const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
 /** Where `/admin` should send the browser: Owner Setup, sign-in, or the Dashboard. UX only. */
 export const getAdminGate = createServerFn({ method: 'GET' }).handler(async () => {
