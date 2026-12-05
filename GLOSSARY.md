@@ -73,7 +73,7 @@ A named, ordered group of **Menu Items**, shown as a tab on the website.
 
 **Menu Item**:
 A single thing the café sells, with a name, price in whole Egyptian pounds, image, and availability, belonging to exactly one **Category**. An unavailable Menu Item is still shown, marked as not available.
-_Avoid_: Product (in conversation; the code currently says Product)
+_Avoid_: Product
 
 ## Café Details
 

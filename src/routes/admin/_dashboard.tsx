@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { DashboardBottomNav, DashboardSideNav } from '../../components/Dashboard/DashboardNav'
-import { getAdminGate, getSignedInOwner } from '../../server/owner.functions'
+import { getDashboardGate, getSignedInOwner } from '../../server/owner.functions'
 
 /**
  * The protected Dashboard layout: every route in `admin/_dashboard/` renders inside it.
@@ -10,7 +10,7 @@ import { getAdminGate, getSignedInOwner } from '../../server/owner.functions'
 export const Route = createFileRoute('/admin/_dashboard')({
   head: () => ({ meta: [{ title: 'لوحة التحكم | كافيه أهل السنة' }, { name: 'robots', content: 'noindex' }] }),
   beforeLoad: async () => {
-    const gate = await getAdminGate()
+    const gate = await getDashboardGate()
     if (gate.setupOpen) throw redirect({ to: '/admin/setup' })
     if (!gate.owner) throw redirect({ to: '/admin/sign-in' })
   },

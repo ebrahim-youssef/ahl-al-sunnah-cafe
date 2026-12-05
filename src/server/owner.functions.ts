@@ -4,7 +4,7 @@ import { clearSessionCookie, readSessionToken, requireOwner, setSessionCookie } 
 import { getCafe } from './runtime'
 
 /** Where `/admin` should send the browser: Owner Setup, sign-in, or the Dashboard. UX only. */
-export const getAdminGate = createServerFn({ method: 'GET' }).handler(async () => {
+export const getDashboardGate = createServerFn({ method: 'GET' }).handler(async () => {
   const cafe = getCafe()
   if (await cafe.isOwnerSetupOpen()) return { setupOpen: true, owner: null }
   return { setupOpen: false, owner: await cafe.resolveSession(readSessionToken()) }

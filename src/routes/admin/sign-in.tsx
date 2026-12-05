@@ -2,12 +2,12 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
 import { AuthCard, AuthField } from '../../components/Dashboard/AuthCard'
-import { getAdminGate, signIn } from '../../server/owner.functions'
+import { getDashboardGate, signIn } from '../../server/owner.functions'
 
 export const Route = createFileRoute('/admin/sign-in')({
   head: () => ({ meta: [{ title: 'تسجيل الدخول' }, { name: 'robots', content: 'noindex' }] }),
   beforeLoad: async () => {
-    const gate = await getAdminGate()
+    const gate = await getDashboardGate()
     if (gate.setupOpen) throw redirect({ to: '/admin/setup' })
     if (gate.owner) throw redirect({ to: '/admin' })
   },
