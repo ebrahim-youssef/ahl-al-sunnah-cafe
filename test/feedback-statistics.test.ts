@@ -1,4 +1,3 @@
-import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import type { Cafe, FeedbackSubmission } from '../src/server/cafe'
 import { createTestCafe } from './support/test-cafe'
@@ -8,14 +7,6 @@ async function send(cafe: Cafe, submission: Partial<FeedbackSubmission> & Pick<F
   const result = await cafe.submitFeedback({ message: 'رسالة تجريبية كافية الطول', ...submission })
   if (!result.ok) throw new Error(`Feedback refused: ${result.message}`)
   return result.feedback.id
-}
-
-// Replace with the Owner's delete / Hide operations once Feedback moderation lands.
-async function deleteFeedback(id: number) {
-  await env.DB.prepare('DELETE FROM feedback WHERE id = ?').bind(id).run()
-}
-async function hide(id: number) {
-  await env.DB.prepare('UPDATE feedback SET hidden = 1 WHERE id = ?').bind(id).run()
 }
 
 describe('Feedback statistics', () => {
@@ -102,7 +93,7 @@ describe('Feedback statistics', () => {
     const { cafe } = createTestCafe()
     await send(cafe, { type: 'general', rating: 5 })
     const spam = await send(cafe, { type: 'complaint', rating: 1 })
-    await deleteFeedback(spam)
+    await cafe.deleteFeedback(spam)
 
     expect(await cafe.getFeedbackStatistics()).toEqual({
       total: 1,
@@ -116,7 +107,7 @@ describe('Feedback statistics', () => {
   it('still count Hidden Feedback', async () => {
     const { cafe } = createTestCafe()
     await send(cafe, { type: 'general', rating: 3 })
-    await hide(await send(cafe, { type: 'general', rating: 1, publishingConsent: true }))
+    await cafe.hideFeedback(await send(cafe, { type: 'general', rating: 1, publishingConsent: true }))
 
     const statistics = await cafe.getFeedbackStatistics()
 

@@ -57,9 +57,9 @@ describe('Feedback rate limit', () => {
 
     await cafe.submitFeedback({ ...suggestion, message: 'رسالة رابعة لن تُحفظ' }, { visitorIp: '203.0.113.7' })
 
-    const { results } = await env.DB.prepare('SELECT message FROM feedback').all<{ message: string }>()
-    expect(results.map((r) => r.message)).not.toContain('رسالة رابعة لن تُحفظ')
-    expect(results).toHaveLength(3)
+    const { entries } = await cafe.listFeedback()
+    expect(entries.map((entry) => entry.message)).not.toContain('رسالة رابعة لن تُحفظ')
+    expect(entries).toHaveLength(3)
   })
 })
 
