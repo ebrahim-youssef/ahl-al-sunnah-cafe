@@ -34,3 +34,4 @@ reference-design/
 .wrangler
 .dev.vars*
 !.dev.vars.example
+*.tsbuildinfo
