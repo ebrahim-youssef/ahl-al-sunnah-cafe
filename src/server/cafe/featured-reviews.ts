@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { SETTINGS_ID, featuredPick, feedback, selectionModes, settings } from '../schema'
 import type { CafeContext, Db } from './context'
+import { FEEDBACK_NOT_FOUND, type ActionResult } from './result'
 
 /** At most this many Featured Reviews are shown at a time. */
 export const FEATURED_REVIEWS_LIMIT = 5
@@ -65,16 +66,12 @@ const selectors: Record<SelectionMode, (db: Db) => Promise<FeaturedRow[]>> = {
       .limit(FEATURED_REVIEWS_LIMIT),
 }
 
-/** Outcome of an Owner action on Featured Reviews; `message` is Arabic text to show the Owner. */
-export type FeaturedReviewsResult = { ok: true } | { ok: false; message: string }
-
-const UNKNOWN_MODE: FeaturedReviewsResult = { ok: false, message: 'طريقة الاختيار غير معروفة.' }
-const NOT_FOUND: FeaturedReviewsResult = { ok: false, message: 'لم يتم العثور على هذه الرسالة. ربما حُذفت.' }
-const NOT_ELIGIBLE: FeaturedReviewsResult = {
+const UNKNOWN_MODE: ActionResult = { ok: false, message: 'طريقة الاختيار غير معروفة.' }
+const NOT_ELIGIBLE: ActionResult = {
   ok: false,
   message: 'لا يمكن تمييز هذه الرسالة: يجب أن تكون رأيًا عامًا وافق صاحبه على نشره، وغير مخفية.',
 }
-const TOO_MANY_PICKS: FeaturedReviewsResult = {
+const TOO_MANY_PICKS: ActionResult = {
   ok: false,
   message: 'يمكنك اختيار خمسة آراء مميزة كحد أقصى. ألغِ تمييز رأي آخر أولًا.',
 }
@@ -108,14 +105,14 @@ export function featuredReviewsOperations({ db }: CafeContext) {
     getSelectionMode: () => readSelectionMode(db),
 
     /** Switches between Automatic and Manual. Picks are kept either way. Input is untrusted. */
-    async setSelectionMode(mode: SelectionMode): Promise<FeaturedReviewsResult> {
+    async setSelectionMode(mode: SelectionMode): Promise<ActionResult> {
       if (!selectionModes.includes(mode)) return UNKNOWN_MODE
       await db.update(settings).set({ selectionMode: mode }).where(eq(settings.id, SETTINGS_ID))
       return { ok: true }
     },
 
     /** Adds eligible Feedback to the Owner's Manual picks. */
-    async pickFeaturedReview(feedbackId: number): Promise<FeaturedReviewsResult> {
+    async pickFeaturedReview(feedbackId: number): Promise<ActionResult> {
       const [target] = await db
         .select({
           eligible: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
@@ -124,7 +121,7 @@ export function featuredReviewsOperations({ db }: CafeContext) {
         .from(feedback)
         .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
         .where(eq(feedback.id, feedbackId))
-      if (!target) return NOT_FOUND
+      if (!target) return FEEDBACK_NOT_FOUND
       if (!target.eligible) return NOT_ELIGIBLE
       if (target.picked) return { ok: true }
       // One statement, so two picks at once can't both slip under the limit, and a pick of the
@@ -143,7 +140,7 @@ export function featuredReviewsOperations({ db }: CafeContext) {
     },
 
     /** Removes Feedback from the Owner's Manual picks; unpicking something not picked is fine. */
-    async unpickFeaturedReview(feedbackId: number): Promise<FeaturedReviewsResult> {
+    async unpickFeaturedReview(feedbackId: number): Promise<ActionResult> {
       await db.delete(featuredPick).where(eq(featuredPick.feedbackId, feedbackId))
       return { ok: true }
     },

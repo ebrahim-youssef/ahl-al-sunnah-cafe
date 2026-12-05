@@ -1,7 +1,6 @@
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-
-type ActionResult = { ok: true } | { ok: false; message: string }
+import type { ActionResult } from '../../server/cafe'
 
 /**
  * Runs a Dashboard action, then reloads the page's data. Holds the pending state and the

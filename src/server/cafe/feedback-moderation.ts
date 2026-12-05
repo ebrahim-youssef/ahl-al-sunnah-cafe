@@ -3,6 +3,7 @@ import { featuredPick, feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
 import { featuredReviewIds, isEligibleForFeaturedReviews } from './featured-reviews'
 import type { FeedbackType, StoredFeedback } from './feedback'
+import { FEEDBACK_NOT_FOUND, type ActionResult } from './result'
 
 /** How many Feedback the Dashboard lists per page. */
 export const FEEDBACK_PAGE_SIZE = 20
@@ -27,11 +28,6 @@ export interface FeedbackListFilters {
   rating?: number | null
 }
 
-/** Outcome of a moderation action; `message` is Arabic text to show the Owner. */
-export type ModerationResult = { ok: true } | { ok: false; message: string }
-
-const NOT_FOUND: ModerationResult = { ok: false, message: 'لم يتم العثور على هذه الرسالة. ربما حُذفت.' }
-
 /** One page of the Owner's Feedback list, newest first. */
 export interface FeedbackList {
   entries: FeedbackEntry[]
@@ -44,10 +40,10 @@ export interface FeedbackList {
 }
 
 export function feedbackModerationOperations({ db }: CafeContext) {
-  async function setHidden(id: number, hidden: boolean): Promise<ModerationResult> {
+  async function setHidden(id: number, hidden: boolean): Promise<ActionResult> {
     // A Manual pick stays: Hidden Feedback is left off the site at read time and comes back when shown again.
     const updated = await db.update(feedback).set({ hidden }).where(eq(feedback.id, id)).returning({ id: feedback.id })
-    return updated.length ? { ok: true } : NOT_FOUND
+    return updated.length ? { ok: true } : FEEDBACK_NOT_FOUND
   }
 
   return {
@@ -81,9 +77,9 @@ export function feedbackModerationOperations({ db }: CafeContext) {
     unhideFeedback: (id: number) => setHidden(id, false),
 
     /** Permanently deletes Feedback (the Dashboard asks the Owner to confirm first). */
-    async deleteFeedback(id: number): Promise<ModerationResult> {
+    async deleteFeedback(id: number): Promise<ActionResult> {
       const deleted = await db.delete(feedback).where(eq(feedback.id, id)).returning({ id: feedback.id })
-      return deleted.length ? { ok: true } : NOT_FOUND
+      return deleted.length ? { ok: true } : FEEDBACK_NOT_FOUND
     },
   }
 }

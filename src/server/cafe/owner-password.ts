@@ -1,6 +1,7 @@
 import { and, eq, gt, ne } from 'drizzle-orm'
 import { OWNER_ID, owner, ownerSession } from '../schema'
 import type { CafeContext } from './context'
+import type { ActionResult } from './result'
 import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from './owner'
 import { hashPassword, randomHex, secretsMatch, sha256Hex } from './owner-crypto'
 
@@ -8,8 +9,6 @@ export interface ChangePasswordInput {
   currentPassword: string
   newPassword: string
 }
-
-export type ChangePasswordResult = { ok: true } | { ok: false; message: string }
 
 const NOT_SIGNED_IN = 'انتهت الجلسة، يرجى تسجيل الدخول من جديد'
 const WRONG_CURRENT_PASSWORD = 'كلمة المرور الحالية غير صحيحة'
@@ -20,7 +19,7 @@ export function ownerPasswordOperations({ db, clock }: CafeContext) {
      * Change Password for the Owner signed in on this device with `sessionToken`.
      * Every other session ends; this one stays signed in.
      */
-    async changePassword(sessionToken: string, input: ChangePasswordInput): Promise<ChangePasswordResult> {
+    async changePassword(sessionToken: string, input: ChangePasswordInput): Promise<ActionResult> {
       const currentTokenHash = await sha256Hex(sessionToken)
       const [row] = await db
         .select({ salt: owner.salt, passwordHash: owner.passwordHash })

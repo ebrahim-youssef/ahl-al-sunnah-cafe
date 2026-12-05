@@ -10,15 +10,16 @@ import { ownerOperations } from './owner'
 import { ownerPasswordOperations } from './owner-password'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
+export type { ActionResult } from './result'
 export type { CafeDetails, UpdateCafeDetailsResult } from './cafe-details'
-export type { FeaturedReview, FeaturedReviewsResult, SelectionMode } from './featured-reviews'
+export type { FeaturedReview, SelectionMode } from './featured-reviews'
 export type { FeedbackStatistics, Star } from './feedback-statistics'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
-export type { FeedbackEntry, FeedbackList, FeedbackListFilters, ModerationResult } from './feedback-moderation'
+export type { FeedbackEntry, FeedbackList, FeedbackListFilters } from './feedback-moderation'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
 export type { CategoryInput, EditedCategory, EditedMenuItem, MenuEditResult, MenuItemInput, MoveDirection } from './menu-editing'
-export type { ChangePasswordInput, ChangePasswordResult } from './owner-password'
-export type { OwnerSession, OwnerSetupInput, OwnerSetupResult, SignedInOwner, SignInInput, SignInResult } from './owner'
+export type { ChangePasswordInput } from './owner-password'
+export type { OwnerSession, OwnerSetupInput, SignedInOwner, SignInInput, SignInResult } from './owner'
 
 /**
  * The Café application module: every business rule of the café behind one object.

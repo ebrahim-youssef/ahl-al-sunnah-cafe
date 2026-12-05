@@ -1,6 +1,7 @@
 import { count, eq } from 'drizzle-orm'
 import { OWNER_ID, owner, ownerSession } from '../schema'
 import type { CafeContext } from './context'
+import type { ActionResult } from './result'
 import { hashPassword, randomHex, secretsMatch, sha256Hex } from './owner-crypto'
 
 export interface OwnerSetupInput {
@@ -25,7 +26,6 @@ export interface SignedInOwner {
   email: string
 }
 
-export type OwnerSetupResult = { ok: true } | { ok: false; message: string }
 export type SignInResult = { ok: true; session: OwnerSession } | { ok: false; message: string }
 
 const SETUP_CLOSED = 'تم إعداد حساب المالك بالفعل'
@@ -59,7 +59,7 @@ export function ownerOperations({ db, clock, secrets }: CafeContext) {
     },
 
     /** Creates the Owner once, guarded by the Setup Code (ADR 0003). */
-    async performOwnerSetup(input: OwnerSetupInput): Promise<OwnerSetupResult> {
+    async performOwnerSetup(input: OwnerSetupInput): Promise<ActionResult> {
       if (await ownerExists()) return { ok: false, message: SETUP_CLOSED }
       if (!secrets.setupCode || !(await secretsMatch(input.setupCode, secrets.setupCode))) {
         return { ok: false, message: WRONG_SETUP_CODE }
