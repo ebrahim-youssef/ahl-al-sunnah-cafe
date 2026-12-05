@@ -29,11 +29,17 @@ npx wrangler dev   # بديل: يشغّل النسخة المبنية عبر Wra
 npm run typecheck
 npm run lint
 npm test           # اختبارات وحدة Café على D1 محلية (Vitest)
+npm run test:smoke # اختبار Playwright للمسار الرئيسي على النسخة المبنية عبر Wrangler
 ```
+
+`npm run test:smoke` يبني الموقع، ثم يشغّل `wrangler dev` على المنفذ 8799 بقاعدة D1 محلية جديدة (في `.wrangler/smoke-state`) وأسرار اختبار، ثم يشغّل اختبار `e2e/smoke.spec.ts` في Chromium بدون واجهة، ويوقف Wrangler في النهاية. يحتاج متصفح Playwright Chromium مثبتًا (`npx playwright install chromium` مرة واحدة إن لم يكن موجودًا).
 
 ## النشر
 
-النشر على Cloudflare Workers فقط:
+النشر على Cloudflare Workers فقط، والنشر التلقائي من الفرع `main` عبر Workers Builds.
+**دليل النشر خطوة بخطوة (إنشاء D1، الأسرار، الـ migrations، إنشاء حساب المالك، استعادة كلمة المرور): [docs/deploy.md](docs/deploy.md).**
+
+نشر يدوي من جهازك (بعد إعداد كل ما في الدليل):
 
 ```bash
 npm run deploy     # build ثم wrangler deploy
@@ -56,7 +62,6 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM owner_session; DELETE
 
 - **المنيو وبيانات الكافيه:** مخزّنة في قاعدة Cloudflare D1. البيانات المبدئية في `migrations/0001_seed.sql`، وسيعدّلها المالك من لوحة التحكم.
 - **تعديل الجداول:** عدّل `src/server/schema.ts` ثم `npm run db:generate` وأضف ملف الـ migration الناتج.
-- **ربط الفيدباك بـ Backend:** `src/services/feedback.ts` — غيّر قيمة `FEEDBACK_ENDPOINT` عند تجهيز الـ API.
 
 > ملاحظة: لا يحتوي المشروع على منتجات أو أسعار أو بيانات اتصال حقيقية حتى الآن؛_all placeholder data يجب استبدالها قبل النشر الفعلي للكافيه.
 
@@ -68,13 +73,12 @@ src/
   sections/     أقسام الصفحة
   server/       وحدة Café (قواعد العمل) و schema قاعدة البيانات و server functions
   hooks/        Hooks مخصصة (PWA / Reveal)
-  services/     طبقة الربط بـ API
-  types/        الأنواع
   routes/       مسارات TanStack Start (__root.tsx للـ head والصفحة، index.tsx للرئيسية)
   router.tsx
   routeTree.gen.ts  (يُولَّد تلقائيًا عند dev/build)
   styles.css
 test/           اختبارات Vitest لوحدة Café
+e2e/            اختبار Playwright (smoke) للمسار الرئيسي
 migrations/     ملفات SQL لقاعدة D1 (يولّدها drizzle-kit)
 public/
   icons/        أيقونات PWA

@@ -35,3 +35,7 @@ reference-design/
 .dev.vars*
 !.dev.vars.example
 *.tsbuildinfo
+
+# Playwright smoke test output
+test-results/
+playwright-report/
