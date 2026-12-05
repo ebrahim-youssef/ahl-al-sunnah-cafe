@@ -127,12 +127,19 @@ export function featuredReviewsOperations({ db }: CafeContext) {
       if (!target) return NOT_FOUND
       if (!target.eligible) return NOT_ELIGIBLE
       if (target.picked) return { ok: true }
-      // One statement, so two picks at once can't both slip under the limit.
+      // One statement, so two picks at once can't both slip under the limit, and a pick of the
+      // same Feedback that landed in the meantime is not an error.
       const inserted = await db.run(sql`
         INSERT INTO ${featuredPick} (${sql.identifier(featuredPick.feedbackId.name)})
         SELECT ${feedbackId}
-        WHERE (SELECT count(*) FROM ${featuredPick}) < ${FEATURED_REVIEWS_LIMIT}`)
-      return inserted.meta.changes ? { ok: true } : TOO_MANY_PICKS
+        WHERE (SELECT count(*) FROM ${featuredPick}) < ${FEATURED_REVIEWS_LIMIT}
+        ON CONFLICT DO NOTHING`)
+      if (inserted.meta.changes) return { ok: true }
+      const [pickedMeanwhile] = await db
+        .select({ id: featuredPick.id })
+        .from(featuredPick)
+        .where(eq(featuredPick.feedbackId, feedbackId))
+      return pickedMeanwhile ? { ok: true } : TOO_MANY_PICKS
     },
 
     /** Removes Feedback from the Owner's Manual picks; unpicking something not picked is fine. */

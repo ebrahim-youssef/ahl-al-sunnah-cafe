@@ -113,6 +113,17 @@ describe('Manual Selection Mode', () => {
     expect(idsOf(await cafe.getFeaturedReviews())).toEqual([id])
   })
 
+  it('accepts the same Feedback being picked twice at once and keeps one pick', async () => {
+    const { cafe } = createTestCafe()
+    const id = await sendGeneral(cafe)
+    await cafe.setSelectionMode('manual')
+
+    const results = await Promise.all([cafe.pickFeaturedReview(id), cafe.pickFeaturedReview(id)])
+
+    expect(results).toEqual([{ ok: true }, { ok: true }])
+    expect(idsOf(await cafe.getFeaturedReviews())).toEqual([id])
+  })
+
   it('drops an unpicked Feedback and frees its place', async () => {
     const { cafe } = createTestCafe()
     const ids: number[] = []
