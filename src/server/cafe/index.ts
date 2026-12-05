@@ -1,10 +1,12 @@
 import { createCafeContext, type CafeDeps } from './context'
 import { cafeDetailsOperations } from './cafe-details'
 import { menuOperations } from './menu'
+import { ownerOperations } from './owner'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails } from './cafe-details'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
+export type { OwnerSession, OwnerSetupInput, OwnerSetupResult, SignedInOwner, SignInInput, SignInResult } from './owner'
 
 /**
  * The Café application module: every business rule of the café behind one object.
@@ -16,6 +18,7 @@ export function createCafe(deps: CafeDeps) {
   return {
     ...menuOperations(ctx),
     ...cafeDetailsOperations(ctx),
+    ...ownerOperations(ctx),
   }
 }
 

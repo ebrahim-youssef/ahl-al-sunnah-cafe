@@ -15,6 +15,13 @@
       "when": 1796449461015,
       "tag": "0001_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796449811886,
+      "tag": "0002_owner",
+      "breakpoints": true
     }
   ]
 }

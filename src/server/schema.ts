@@ -49,3 +49,30 @@ export const settings = sqliteTable(
   },
   (t) => [check('settings_singleton', sql`${t.id} = 1`)],
 )
+
+/** Id of the only Owner row: the CHECK makes a second Owner impossible. */
+export const OWNER_ID = 1
+
+/** The single Owner. Deleting this row re-opens Owner Setup (ADR 0003). */
+export const owner = sqliteTable(
+  'owner',
+  {
+    id: integer('id').primaryKey(),
+    email: text('email').notNull(),
+    /** PBKDF2-SHA256 of the password with `salt`, hex. */
+    passwordHash: text('password_hash').notNull(),
+    salt: text('salt').notNull(),
+    passwordChangedAt: integer('password_changed_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [check('owner_singleton', sql`${t.id} = 1`)],
+)
+
+/** A signed-in device of the Owner. Only the SHA-256 of the session token is stored. */
+export const ownerSession = sqliteTable('owner_session', {
+  tokenHash: text('token_hash').primaryKey(),
+  ownerId: integer('owner_id')
+    .notNull()
+    .references(() => owner.id, { onDelete: 'cascade' }),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+})
