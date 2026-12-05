@@ -126,22 +126,22 @@ describe('Manual Selection Mode', () => {
     expect(idsOf(await cafe.getFeaturedReviews())).toEqual([ids[0], ids[2], ids[3], ids[4], ids[5]])
   })
 
-  it('drops a pick when its Feedback is Hidden, and does not bring it back when shown again', async () => {
+  it('leaves a Hidden pick off the site, and brings it back in its place when shown again', async () => {
     const { cafe } = createTestCafe()
-    const kept = await sendGeneral(cafe)
+    const first = await sendGeneral(cafe)
     const hidden = await sendGeneral(cafe)
+    const last = await sendGeneral(cafe)
     await cafe.setSelectionMode('manual')
-    await cafe.pickFeaturedReview(kept)
-    await cafe.pickFeaturedReview(hidden)
+    for (const id of [first, hidden, last]) await cafe.pickFeaturedReview(id)
 
     await cafe.hideFeedback(hidden)
-    expect(idsOf(await cafe.getFeaturedReviews())).toEqual([kept])
+    expect(idsOf(await cafe.getFeaturedReviews())).toEqual([first, last])
 
     await cafe.unhideFeedback(hidden)
-    expect(idsOf(await cafe.getFeaturedReviews())).toEqual([kept])
+    expect(idsOf(await cafe.getFeaturedReviews())).toEqual([first, hidden, last])
   })
 
-  it('frees the place of a Hidden pick for another pick', async () => {
+  it('keeps the place of a Hidden pick, so showing it again never makes more than five', async () => {
     const { cafe } = createTestCafe()
     const ids: number[] = []
     for (let i = 0; i < 6; i++) ids.push(await sendGeneral(cafe))
@@ -149,6 +149,23 @@ describe('Manual Selection Mode', () => {
     for (const id of ids.slice(0, 5)) await cafe.pickFeaturedReview(id)
     await cafe.hideFeedback(ids[0])
 
+    expect(await cafe.pickFeaturedReview(ids[5])).toEqual({
+      ok: false,
+      message: 'يمكنك اختيار خمسة آراء مميزة كحد أقصى. ألغِ تمييز رأي آخر أولًا.',
+    })
+    await cafe.unhideFeedback(ids[0])
+    expect(idsOf(await cafe.getFeaturedReviews())).toEqual(ids.slice(0, 5))
+  })
+
+  it('frees the place of a Hidden pick once the Owner unpicks it', async () => {
+    const { cafe } = createTestCafe()
+    const ids: number[] = []
+    for (let i = 0; i < 6; i++) ids.push(await sendGeneral(cafe))
+    await cafe.setSelectionMode('manual')
+    for (const id of ids.slice(0, 5)) await cafe.pickFeaturedReview(id)
+    await cafe.hideFeedback(ids[0])
+
+    expect(await cafe.unpickFeaturedReview(ids[0])).toEqual({ ok: true })
     expect(await cafe.pickFeaturedReview(ids[5])).toEqual({ ok: true })
   })
 

@@ -43,11 +43,8 @@ export interface FeedbackList {
 
 export function feedbackModerationOperations({ db }: CafeContext) {
   async function setHidden(id: number, hidden: boolean): Promise<ModerationResult> {
-    const update = db.update(feedback).set({ hidden }).where(eq(feedback.id, id)).returning({ id: feedback.id })
-    // Hidden Feedback drops out of the Owner's Manual picks for good.
-    const [updated] = hidden
-      ? await db.batch([update, db.delete(featuredPick).where(eq(featuredPick.feedbackId, id))])
-      : [await update]
+    // A Manual pick stays: Hidden Feedback is left off the site at read time and comes back when shown again.
+    const updated = await db.update(feedback).set({ hidden }).where(eq(feedback.id, id)).returning({ id: feedback.id })
     return updated.length ? { ok: true } : NOT_FOUND
   }
 
