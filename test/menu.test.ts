@@ -1,4 +1,3 @@
-import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { createTestCafe } from './support/test-cafe'
 
@@ -32,11 +31,15 @@ describe('public Menu', () => {
 
   it('follows the stored order, not the order things were added', async () => {
     const { cafe } = createTestCafe()
-    // Arranged with SQL until the Menu-editing operations exist (reorder Categories / Menu Items).
-    await env.DB.batch([
-      env.DB.prepare(`UPDATE category SET sort_order = 6 - sort_order`),
-      env.DB.prepare(`UPDATE menu_item SET sort_order = 4 - sort_order WHERE category_id = 1`),
-    ])
+    const [a, b, c, d, e] = await cafe.getPublicMenu()
+    // Reverse the Categories, and the first Category's Menu Items, by moving each one earlier.
+    for (const [moved, places] of [[e, 4], [d, 3], [c, 2], [b, 1]] as const) {
+      for (let i = 0; i < places; i++) await cafe.moveCategory(moved.id, 'earlier')
+    }
+    const [, second, third] = a.menuItems
+    await cafe.moveMenuItem(third.id, 'earlier')
+    await cafe.moveMenuItem(third.id, 'earlier')
+    await cafe.moveMenuItem(second.id, 'earlier')
 
     const menu = await cafe.getPublicMenu()
 
@@ -56,9 +59,8 @@ describe('public Menu', () => {
 
   it('still lists an unavailable Menu Item, marked as not available', async () => {
     const { cafe } = createTestCafe()
-    await env.DB.prepare(
-      `UPDATE menu_item SET available = 0 WHERE image_url = '/images/menu-placeholder-4.jpg'`,
-    ).run()
+    const [, cold] = await cafe.getPublicMenu()
+    await cafe.setMenuItemAvailability(cold.menuItems[0].id, false)
 
     const menu = await cafe.getPublicMenu()
 
