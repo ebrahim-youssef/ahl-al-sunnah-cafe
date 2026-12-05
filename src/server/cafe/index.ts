@@ -5,6 +5,7 @@ import { feedbackStatisticsOperations } from './feedback-statistics'
 import { feedbackOperations } from './feedback'
 import { menuOperations } from './menu'
 import { ownerOperations } from './owner'
+import { ownerPasswordOperations } from './owner-password'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails } from './cafe-details'
@@ -12,6 +13,7 @@ export type { FeaturedReview, SelectionMode } from './featured-reviews'
 export type { FeedbackStatistics, Star } from './feedback-statistics'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
+export type { ChangePasswordInput, ChangePasswordResult } from './owner-password'
 export type { OwnerSession, OwnerSetupInput, OwnerSetupResult, SignedInOwner, SignInInput, SignInResult } from './owner'
 
 /**
@@ -28,6 +30,7 @@ export function createCafe(deps: CafeDeps) {
     ...featuredReviewsOperations(ctx),
     ...feedbackStatisticsOperations(ctx),
     ...ownerOperations(ctx),
+    ...ownerPasswordOperations(ctx),
   }
 }
 
