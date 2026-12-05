@@ -18,17 +18,9 @@ const dateFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
 /**
  * One Feedback in the Dashboard list. `actions` holds the Owner's controls for it (Hide, delete,
  * and the Manual-mode pick control), laid out in one row at the bottom of the card.
- * `showFeatured` marks the Owner's picks with «مميز» (only meaningful in Manual mode).
+ * «مميز» marks Feedback the site shows as a Featured Review right now, in either Selection Mode.
  */
-export function FeedbackEntryCard({
-  entry,
-  actions,
-  showFeatured = false,
-}: {
-  entry: FeedbackEntry
-  actions?: ReactNode
-  showFeatured?: boolean
-}) {
+export function FeedbackEntryCard({ entry, actions }: { entry: FeedbackEntry; actions?: ReactNode }) {
   return (
     <article
       className={`rounded-2xl border bg-card/50 p-4 md:p-5 ${entry.hidden ? 'border-border/40 opacity-75' : 'border-border/70'}`}
@@ -38,7 +30,7 @@ export function FeedbackEntryCard({
           {feedbackTypeLabels[entry.type]}
         </span>
         {entry.rating !== null && <Rating stars={entry.rating} />}
-        {showFeatured && entry.featured && (
+        {entry.shownOnSite && (
           <span className="inline-flex items-center gap-1 rounded-full border border-gold/60 bg-gold/15 px-2.5 py-0.5 font-semibold text-gold">
             <Star size={14} strokeWidth={1.8} className="fill-gold" />
             مميز

@@ -198,18 +198,45 @@ describe('Manual Selection Mode', () => {
 })
 
 describe('Feedback list', () => {
-  it('marks the Owner\'s picks as featured', async () => {
+  const statusOf = (entries: { id: number; picked: boolean; shownOnSite: boolean }[]) =>
+    entries.map(({ id, picked, shownOnSite }) => ({ id, picked, shownOnSite }))
+
+  it('marks the Owner\'s picks, and which Feedback the site shows, in Manual mode', async () => {
     const { cafe } = createTestCafe()
     const picked = await sendGeneral(cafe)
+    const hiddenPick = await sendGeneral(cafe)
     const notPicked = await sendGeneral(cafe)
     await cafe.setSelectionMode('manual')
     await cafe.pickFeaturedReview(picked)
+    await cafe.pickFeaturedReview(hiddenPick)
+    await cafe.hideFeedback(hiddenPick)
 
     const { entries } = await cafe.listFeedback()
 
-    expect(entries.map(({ id, featured }) => ({ id, featured }))).toEqual([
-      { id: notPicked, featured: false },
-      { id: picked, featured: true },
+    expect(statusOf(entries)).toEqual([
+      { id: notPicked, picked: false, shownOnSite: false },
+      { id: hiddenPick, picked: true, shownOnSite: false },
+      { id: picked, picked: true, shownOnSite: true },
+    ])
+  })
+
+  it('marks which Feedback the site shows in Automatic mode, whatever was picked', async () => {
+    const { cafe } = createTestCafe()
+    const ids: number[] = []
+    for (let i = 0; i < 6; i++) ids.push(await sendGeneral(cafe))
+    const withoutConsent = await sendGeneral(cafe, { publishingConsent: false })
+    await cafe.pickFeaturedReview(ids[0])
+
+    const { entries } = await cafe.listFeedback()
+
+    // Automatic shows the five newest of equal Rating, so the oldest (and picked) one is left out.
+    expect(statusOf(entries)).toEqual([
+      { id: withoutConsent, picked: false, shownOnSite: false },
+      ...ids
+        .slice(1)
+        .reverse()
+        .map((id) => ({ id, picked: false, shownOnSite: true })),
+      { id: ids[0], picked: true, shownOnSite: false },
     ])
   })
 })

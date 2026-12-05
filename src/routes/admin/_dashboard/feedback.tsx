@@ -98,10 +98,9 @@ function FeedbackPage() {
             <li key={entry.id}>
               <FeedbackEntryCard
                 entry={entry}
-                showFeatured={manual}
                 actions={
                   <>
-                    {manual && (entry.eligibleForFeaturedReviews || entry.featured) && (
+                    {manual && (entry.eligibleForFeaturedReviews || entry.picked) && (
                       <PickFeaturedReviewButton entry={entry} />
                     )}
                     <HideFeedbackButton entry={entry} />

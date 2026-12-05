@@ -1,7 +1,7 @@
 import { and, count, desc, eq, getTableColumns, sql } from 'drizzle-orm'
 import { featuredPick, feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
-import { isEligibleForFeaturedReviews } from './featured-reviews'
+import { featuredReviewIds, isEligibleForFeaturedReviews } from './featured-reviews'
 import type { FeedbackType, StoredFeedback } from './feedback'
 
 /** How many Feedback the Dashboard lists per page. */
@@ -11,8 +11,10 @@ export const FEEDBACK_PAGE_SIZE = 20
 export interface FeedbackEntry extends StoredFeedback {
   /** General Feedback with Publishing Consent, not Hidden: it may become a Featured Review. */
   eligibleForFeaturedReviews: boolean
-  /** One of the Owner's Manual picks. */
-  featured: boolean
+  /** One of the Owner's Manual picks (kept even while Hidden). */
+  picked: boolean
+  /** Among the Featured Reviews the site shows right now, in either Selection Mode. */
+  shownOnSite: boolean
 }
 
 /** What the Owner asks the Feedback list for. Arrives untrusted from the browser. */
@@ -55,11 +57,11 @@ export function feedbackModerationOperations({ db }: CafeContext) {
       const [{ total }] = await db.select({ total: count() }).from(feedback).where(matching)
       const pageCount = Math.max(1, Math.ceil(total / FEEDBACK_PAGE_SIZE))
       const page = Math.min(asPageNumber(filters.page), pageCount)
-      const entries = await db
+      const rows = await db
         .select({
           ...getTableColumns(feedback),
           eligibleForFeaturedReviews: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
-          featured: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
+          picked: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
         })
         .from(feedback)
         .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
@@ -67,6 +69,8 @@ export function feedbackModerationOperations({ db }: CafeContext) {
         .orderBy(desc(feedback.createdAt), desc(feedback.id))
         .limit(FEEDBACK_PAGE_SIZE)
         .offset((page - 1) * FEEDBACK_PAGE_SIZE)
+      const shown = await featuredReviewIds(db)
+      const entries = rows.map((row) => ({ ...row, shownOnSite: shown.has(row.id) }))
       return { entries, page, pageCount, total }
     },
 

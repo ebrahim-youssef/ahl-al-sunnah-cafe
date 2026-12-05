@@ -79,24 +79,33 @@ const TOO_MANY_PICKS: FeaturedReviewsResult = {
   message: 'يمكنك اختيار خمسة آراء مميزة كحد أقصى. ألغِ تمييز رأي آخر أولًا.',
 }
 
-export function featuredReviewsOperations({ db }: CafeContext) {
-  async function getSelectionMode(): Promise<SelectionMode> {
-    const [row] = await db
-      .select({ selectionMode: settings.selectionMode })
-      .from(settings)
-      .where(eq(settings.id, SETTINGS_ID))
-    return row?.selectionMode ?? 'automatic'
-  }
+async function readSelectionMode(db: Db): Promise<SelectionMode> {
+  const [row] = await db
+    .select({ selectionMode: settings.selectionMode })
+    .from(settings)
+    .where(eq(settings.id, SETTINGS_ID))
+  return row?.selectionMode ?? 'automatic'
+}
 
+/** The Feedback the site shows as Featured Reviews right now, best first. */
+async function selectFeaturedRows(db: Db): Promise<FeaturedRow[]> {
+  return selectors[await readSelectionMode(db)](db)
+}
+
+/** Ids of the Feedback the site shows as Featured Reviews right now, in either Selection Mode. */
+export async function featuredReviewIds(db: Db): Promise<Set<number>> {
+  return new Set((await selectFeaturedRows(db)).map((row) => row.id))
+}
+
+export function featuredReviewsOperations({ db }: CafeContext) {
   return {
     /** What the homepage shows: up to five Featured Reviews, chosen by the current Selection Mode. */
     async getFeaturedReviews(): Promise<FeaturedReview[]> {
-      const rows = await selectors[await getSelectionMode()](db)
-      return rows.map(toFeaturedReview)
+      return (await selectFeaturedRows(db)).map(toFeaturedReview)
     },
 
     /** Automatic or Manual. */
-    getSelectionMode,
+    getSelectionMode: () => readSelectionMode(db),
 
     /** Switches between Automatic and Manual. Picks are kept either way. Input is untrusted. */
     async setSelectionMode(mode: SelectionMode): Promise<FeaturedReviewsResult> {

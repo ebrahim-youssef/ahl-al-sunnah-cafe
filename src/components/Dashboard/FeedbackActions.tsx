@@ -65,17 +65,17 @@ export function PickFeaturedReviewButton({ entry }: { entry: FeedbackEntry }) {
   const pick = useServerFn(pickFeaturedReview)
   const unpick = useServerFn(unpickFeaturedReview)
   const { pending, error, run } = useFeedbackAction()
-  const toggle = () => run(() => (entry.featured ? unpick : pick)({ data: { id: entry.id } }))
+  const toggle = () => run(() => (entry.picked ? unpick : pick)({ data: { id: entry.id } }))
 
   return (
     <>
       <FeedbackActionButton
         onClick={toggle}
         disabled={pending}
-        aria-pressed={entry.featured}
-        icon={<Star size={16} strokeWidth={1.8} className={entry.featured ? 'fill-gold text-gold' : undefined} />}
+        aria-pressed={entry.picked}
+        icon={<Star size={16} strokeWidth={1.8} className={entry.picked ? 'fill-gold text-gold' : undefined} />}
       >
-        {entry.featured ? 'إلغاء التمييز' : 'تمييز في الموقع'}
+        {entry.picked ? 'إلغاء التمييز' : 'تمييز في الموقع'}
       </FeedbackActionButton>
       <ActionError message={error} />
     </>
