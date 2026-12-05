@@ -5,6 +5,7 @@ import { feedbackStatisticsOperations } from './feedback-statistics'
 import { feedbackOperations } from './feedback'
 import { feedbackModerationOperations } from './feedback-moderation'
 import { menuOperations } from './menu'
+import { menuEditingOperations } from './menu-editing'
 import { ownerOperations } from './owner'
 import { ownerPasswordOperations } from './owner-password'
 
@@ -15,6 +16,7 @@ export type { FeedbackStatistics, Star } from './feedback-statistics'
 export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { FeedbackEntry, FeedbackList, FeedbackListFilters, ModerationResult } from './feedback-moderation'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
+export type { CategoryInput, EditedCategory, EditedMenuItem, MenuEditResult, MenuItemInput, MoveDirection } from './menu-editing'
 export type { ChangePasswordInput, ChangePasswordResult } from './owner-password'
 export type { OwnerSession, OwnerSetupInput, OwnerSetupResult, SignedInOwner, SignInInput, SignInResult } from './owner'
 
@@ -27,6 +29,7 @@ export function createCafe(deps: CafeDeps) {
   const ctx = createCafeContext(deps)
   return {
     ...menuOperations(ctx),
+    ...menuEditingOperations(ctx),
     ...cafeDetailsOperations(ctx),
     ...feedbackOperations(ctx),
     ...feedbackModerationOperations(ctx),
