@@ -1,7 +1,7 @@
-import { and, count, desc, eq, getTableColumns, sql } from 'drizzle-orm'
+import { and, count, desc, eq, getTableColumns } from 'drizzle-orm'
 import { featuredPick, feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
-import { featuredReviewIds, isEligibleForFeaturedReviews } from './featured-reviews'
+import { featuredReviewIds, featuredStatusColumns, isPickOf } from './featured-reviews'
 import type { FeedbackType, StoredFeedback } from './feedback'
 import { FEEDBACK_NOT_FOUND, type ActionResult } from './result'
 
@@ -56,11 +56,10 @@ export function feedbackModerationOperations({ db }: CafeContext) {
       const rows = await db
         .select({
           ...getTableColumns(feedback),
-          eligibleForFeaturedReviews: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
-          picked: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
+          ...featuredStatusColumns,
         })
         .from(feedback)
-        .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
+        .leftJoin(featuredPick, isPickOf)
         .where(matching)
         .orderBy(desc(feedback.createdAt), desc(feedback.id))
         .limit(FEEDBACK_PAGE_SIZE)

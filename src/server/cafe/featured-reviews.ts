@@ -32,6 +32,15 @@ export const isEligibleForFeaturedReviews = and(
   eq(feedback.hidden, false),
 )
 
+/** Joins Feedback to its Manual pick, if any: `.leftJoin(featuredPick, isPickOf)`. */
+export const isPickOf = eq(featuredPick.feedbackId, feedback.id)
+
+/** Where Feedback stands for Featured Reviews; select from `feedback` left-joined with `featuredPick` on `isPickOf`. */
+export const featuredStatusColumns = {
+  eligibleForFeaturedReviews: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
+  picked: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
+}
+
 const featuredColumns = {
   id: feedback.id,
   name: feedback.name,
@@ -60,7 +69,7 @@ const selectors: Record<SelectionMode, (db: Db) => Promise<FeaturedRow[]>> = {
     db
       .select(featuredColumns)
       .from(featuredPick)
-      .innerJoin(feedback, eq(featuredPick.feedbackId, feedback.id))
+      .innerJoin(feedback, isPickOf)
       .where(isEligibleForFeaturedReviews)
       .orderBy(asc(featuredPick.id))
       .limit(FEATURED_REVIEWS_LIMIT),
@@ -114,15 +123,12 @@ export function featuredReviewsOperations({ db }: CafeContext) {
     /** Adds eligible Feedback to the Owner's Manual picks. */
     async pickFeaturedReview(feedbackId: number): Promise<ActionResult> {
       const [target] = await db
-        .select({
-          eligible: sql`(${isEligibleForFeaturedReviews})`.mapWith(Boolean),
-          picked: sql`(${featuredPick.id} IS NOT NULL)`.mapWith(Boolean),
-        })
+        .select(featuredStatusColumns)
         .from(feedback)
-        .leftJoin(featuredPick, eq(featuredPick.feedbackId, feedback.id))
+        .leftJoin(featuredPick, isPickOf)
         .where(eq(feedback.id, feedbackId))
       if (!target) return FEEDBACK_NOT_FOUND
-      if (!target.eligible) return NOT_ELIGIBLE
+      if (!target.eligibleForFeaturedReviews) return NOT_ELIGIBLE
       if (target.picked) return { ok: true }
       // One statement, so two picks at once can't both slip under the limit, and a pick of the
       // same Feedback that landed in the meantime is not an error.
