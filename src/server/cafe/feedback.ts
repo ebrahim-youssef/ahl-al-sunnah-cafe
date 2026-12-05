@@ -1,5 +1,6 @@
 import { feedback, feedbackTypes } from '../schema'
 import type { CafeContext } from './context'
+import { feedbackRateLimiter, RATE_LIMITED_MESSAGE } from './feedback-rate-limit'
 
 /** `suggestion` (اقتراح), `complaint` (شكوى) or `general` (رأي عام, General Feedback). */
 export type FeedbackType = (typeof feedbackTypes)[number]
@@ -33,6 +34,12 @@ export interface StoredFeedback {
   createdAt: Date
 }
 
+/** Where a submission came from. */
+export interface FeedbackOrigin {
+  /** From Cloudflare's `cf-connecting-ip` header. Only a keyed hash of it is ever stored. */
+  visitorIp: string
+}
+
 /** `message` is Arabic text to show the Visitor either way. */
 export type SubmitFeedbackResult =
   | { ok: true; message: string; feedback: StoredFeedback }
@@ -42,10 +49,17 @@ export const MESSAGE_MIN_LENGTH = 10
 export const MESSAGE_MAX_LENGTH = 1000
 export const NAME_MAX_LENGTH = 100
 
-export function feedbackOperations({ db, clock }: CafeContext) {
+export function feedbackOperations(ctx: CafeContext) {
+  const { db, clock } = ctx
+  const rateLimiter = feedbackRateLimiter(ctx)
   return {
-    /** Validates a Visitor's Feedback and stores it, or refuses it with an Arabic message. */
-    async submitFeedback(submission: FeedbackSubmission): Promise<SubmitFeedbackResult> {
+    /**
+     * Validates a Visitor's Feedback and stores it, or refuses it with an Arabic message.
+     * With an `origin`, at most 3 Feedback per Visitor IP are accepted in any 10 minutes.
+     * The server function always passes one; leaving it out (e.g. to arrange test data)
+     * skips the rate limit.
+     */
+    async submitFeedback(submission: FeedbackSubmission, origin?: FeedbackOrigin): Promise<SubmitFeedbackResult> {
       const { type } = submission
       if (!feedbackTypes.includes(type)) return refuse('يرجى اختيار نوع الرسالة: اقتراح أو شكوى أو رأي عام.')
 
@@ -64,7 +78,10 @@ export function feedbackOperations({ db, clock }: CafeContext) {
       const ratingIsValid = rating === null ? type !== 'general' : Number.isInteger(rating) && rating >= 1 && rating <= 5
       if (!ratingIsValid) return refuse('يرجى اختيار تقييم من 1 إلى 5 نجوم.')
 
-      const [stored] = await db
+      const limit = origin ? await rateLimiter.check(origin.visitorIp) : null
+      if (limit && !limit.allowed) return refuse(RATE_LIMITED_MESSAGE)
+
+      const insertFeedback = db
         .insert(feedback)
         .values({
           type,
@@ -77,6 +94,9 @@ export function feedbackOperations({ db, clock }: CafeContext) {
           createdAt: clock(),
         })
         .returning()
+      const [[stored]] = limit
+        ? await db.batch([insertFeedback, rateLimiter.recordStatement(limit.ipHash)])
+        : [await insertFeedback]
       return { ok: true, message: 'تم إرسال رسالتك بنجاح. شكرًا لمشاركتنا رأيك.', feedback: stored }
     },
   }

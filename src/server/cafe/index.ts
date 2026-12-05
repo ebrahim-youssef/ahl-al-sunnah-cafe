@@ -5,7 +5,7 @@ import { menuOperations } from './menu'
 
 export type { CafeDeps, CafeSecrets, Clock } from './context'
 export type { CafeDetails } from './cafe-details'
-export type { FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
+export type { FeedbackOrigin, FeedbackSubmission, FeedbackType, StoredFeedback, SubmitFeedbackResult } from './feedback'
 export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
 
 /**

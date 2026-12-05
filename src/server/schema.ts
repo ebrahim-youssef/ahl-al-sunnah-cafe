@@ -80,3 +80,22 @@ export const feedback = sqliteTable(
     index('feedback_created_at').on(t.createdAt),
   ],
 )
+
+/**
+ * One row per stored Feedback, used to rate-limit Visitors (see cafe/feedback-rate-limit.ts).
+ * Holds only a keyed HMAC hash of the Visitor's IP, never the IP itself; rows older than
+ * 24 hours are purged.
+ */
+export const feedbackRateLimit = sqliteTable(
+  'feedback_rate_limit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Hex HMAC-SHA-256 of the Visitor IP, keyed with the IP_HASH_SECRET secret. */
+    ipHash: text('ip_hash').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [
+    index('feedback_rate_limit_ip_hash_created_at').on(t.ipHash, t.createdAt),
+    index('feedback_rate_limit_created_at').on(t.createdAt),
+  ],
+)
