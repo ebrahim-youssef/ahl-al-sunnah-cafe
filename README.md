@@ -4,10 +4,10 @@
 
 ## التقنيات
 
-- React + TypeScript
+- TanStack Start (React + TypeScript، مسارات مبنية على الملفات)
+- Cloudflare Workers (عبر Cloudflare Vite Plugin و Wrangler)
 - Vite
 - Tailwind CSS v4
-- React Router
 - Lucide React
 - Vite PWA Plugin
 
@@ -15,14 +15,25 @@
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
 ```
 
-## البناء والمعاينة
+## البناء والمعاينة والفحص
 
 ```bash
-npm run build
-npm run preview
+npm run build      # يبني الموقع لـ Cloudflare Workers في dist/
+npm run preview    # يشغّل النسخة المبنية داخل Workers runtime
+npx wrangler dev   # بديل: يشغّل النسخة المبنية عبر Wrangler (بعد build)
+npm run typecheck
+npm run lint
+```
+
+## النشر
+
+النشر على Cloudflare Workers فقط:
+
+```bash
+npm run deploy     # build ثم wrangler deploy
 ```
 
 ## أين أضيف بياناتي الحقيقية؟
@@ -44,8 +55,10 @@ src/
   hooks/        Hooks مخصصة (PWA / Reveal)
   services/     طبقة الربط بـ API
   types/        الأنواع
-  App.tsx
-  main.tsx
+  routes/       مسارات TanStack Start (__root.tsx للـ head والصفحة، index.tsx للرئيسية)
+  router.tsx
+  routeTree.gen.ts  (يُولَّد تلقائيًا عند dev/build)
+  styles.css
 public/
   icons/        أيقونات PWA
   images/       صور الأقسام والمنيو
@@ -53,7 +66,8 @@ public/
 
 ## ملاحظات PWA
 
--يعمل بوضع Standalone عند التثبيت.
+- يعمل بوضع Standalone عند التثبيت.
 - زر "تثبيت التطبيق" يظهر في المتصفحات الداعمة، مع إرشادات iOS.
 - يتم تحديث التطبيق تلقائيًا عند توفر نسخة جديدة.
+- الـ Service Worker يخزّن الملفات الثابتة فقط؛ الصفحات و`/admin` وردود الخادم تُطلب دائمًا من الخادم.
 - الخدمة لا تدّعي إرسال الفيدباك بدون Backend أو اتصال إنترنت.

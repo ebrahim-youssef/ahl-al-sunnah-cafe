@@ -18,7 +18,8 @@ export function FeedbackForm() {
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
-  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
+  // The Workers runtime has a `navigator` without `onLine`, so check for a browser window instead.
+  const [online, setOnline] = useState(typeof window === 'undefined' ? true : navigator.onLine)
 
   useEffect(() => {
     const on = () => setOnline(true)
