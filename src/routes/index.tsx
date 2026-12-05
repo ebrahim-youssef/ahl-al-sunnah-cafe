@@ -7,23 +7,26 @@ import { Contact } from '../sections/Contact/Contact'
 import { Feedback } from '../sections/Feedback/Feedback'
 import { Hero } from '../sections/Hero/Hero'
 import { Menu } from '../sections/Menu/Menu'
+import { getHomePage } from '../server/home.functions'
 
 export const Route = createFileRoute('/')({
+  loader: () => getHomePage(),
   component: HomePage,
 })
 
 function HomePage() {
+  const { menu, cafeDetails } = Route.useLoaderData()
   return (
     <>
-      <Header />
+      <Header cafeDetails={cafeDetails} />
       <main>
-        <Hero />
-        <Menu />
+        <Hero cafeDetails={cafeDetails} />
+        <Menu menu={menu} />
         <About />
         <Feedback />
-        <Contact />
+        <Contact cafeDetails={cafeDetails} />
       </main>
-      <Footer />
+      <Footer cafeDetails={cafeDetails} />
       <InstallPrompt />
     </>
   )

@@ -1,5 +1,5 @@
 import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
-import { siteConfig } from '../../data/site'
+import type { CafeDetails } from '../../server/cafe'
 import { FacebookIcon, InstagramIcon } from '../../components/icons/BrandIcons'
 import { useInView } from '../../hooks/useInView'
 
@@ -21,9 +21,9 @@ function InfoRow({ icon: Icon, label, value, href }: { icon: typeof Phone; label
   return content
 }
 
-export function Contact() {
+export function Contact({ cafeDetails }: { cafeDetails: CafeDetails }) {
   const { ref, visible } = useInView<HTMLDivElement>()
-  const phoneHref = siteConfig.phone ? `tel:${siteConfig.phone.replace(/\s+/g, '')}` : undefined
+  const phoneHref = cafeDetails.phone ? `tel:${cafeDetails.phone.replace(/\s+/g, '')}` : undefined
 
   return (
     <section id="contact" className="section-padding bg-bg">
@@ -40,20 +40,20 @@ export function Contact() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <InfoRow icon={MapPin} label="العنوان" value={siteConfig.address} />
-            <InfoRow icon={Phone} label="رقم الهاتف" value={siteConfig.phone} href={phoneHref} />
-            <InfoRow icon={MessageCircle} label="واتساب" value={siteConfig.whatsapp ? 'تواصل عبر واتساب' : ''} href={siteConfig.whatsapp} />
-            <InfoRow icon={Clock} label="مواعيد العمل" value={siteConfig.workingHours} />
+            <InfoRow icon={MapPin} label="العنوان" value={cafeDetails.address} />
+            <InfoRow icon={Phone} label="رقم الهاتف" value={cafeDetails.phone} href={phoneHref} />
+            <InfoRow icon={MessageCircle} label="واتساب" value={cafeDetails.whatsapp ? 'تواصل عبر واتساب' : ''} href={cafeDetails.whatsapp} />
+            <InfoRow icon={Clock} label="مواعيد العمل" value={cafeDetails.workingHours} />
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {siteConfig.facebook && (
-              <a href={siteConfig.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/25 px-5 py-3 text-sm font-semibold text-text-muted transition hover:border-gold/40 hover:text-gold">
+            {cafeDetails.facebook && (
+              <a href={cafeDetails.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/25 px-5 py-3 text-sm font-semibold text-text-muted transition hover:border-gold/40 hover:text-gold">
                 <FacebookIcon width={18} height={18} /> Facebook
               </a>
             )}
-            {siteConfig.instagram && (
-              <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/25 px-5 py-3 text-sm font-semibold text-text-muted transition hover:border-gold/40 hover:text-gold">
+            {cafeDetails.instagram && (
+              <a href={cafeDetails.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border/60 bg-card/25 px-5 py-3 text-sm font-semibold text-text-muted transition hover:border-gold/40 hover:text-gold">
                 <InstagramIcon width={18} height={18} /> Instagram
               </a>
             )}

@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development.
+# In production, set each one with `npx wrangler secret put <NAME>`.
+SETUP_CODE=change-me
+IP_HASH_SECRET=change-me

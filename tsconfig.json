@@ -6,7 +6,7 @@
     "module": "ESNext",
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client", "vite-plugin-pwa/client", "./worker-configuration.d.ts"],
+    "types": ["vite/client", "vite-plugin-pwa/client", "@cloudflare/vitest-plugin/types", "./worker-configuration.d.ts"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Coffee, Menu, X } from 'lucide-react'
-import { siteConfig } from '../../data/site'
+import type { CafeDetails } from '../../server/cafe'
 
 const navItems = [
   { label: 'الرئيسية', href: '#home' },
@@ -10,7 +10,7 @@ const navItems = [
   { label: 'تواصل معنا', href: '#contact' },
 ]
 
-export function Header() {
+export function Header({ cafeDetails }: { cafeDetails: CafeDetails }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -51,13 +51,13 @@ export function Header() {
               handleNav('#home')
             }}
             className="flex items-center gap-3"
-            aria-label={siteConfig.name}
+            aria-label={cafeDetails.name}
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 bg-card/70 text-gold shadow-[inset_0_1px_0_rgba(240,189,135,0.15)]">
               <Coffee size={20} strokeWidth={1.8} />
             </span>
             <span className="flex flex-col leading-none">
-              <span className="text-lg font-bold text-text md:text-xl">{siteConfig.name}</span>
+              <span className="text-lg font-bold text-text md:text-xl">{cafeDetails.name}</span>
               <span className="mt-1 text-[11px] tracking-wide text-gold/80">Ahl Al-Sunnah Café</span>
             </span>
           </a>
@@ -117,7 +117,7 @@ export function Header() {
             ))}
           </div>
           <div className="mt-auto rounded-2xl border border-gold/20 bg-card/30 p-5 text-center">
-            <p className="text-sm text-text-muted">قهوة طيبة .. في أجواء مميزة</p>
+            <p className="text-sm text-text-muted">{cafeDetails.tagline}</p>
           </div>
         </nav>
       </div>

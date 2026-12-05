@@ -1,9 +1,9 @@
-import type { Category } from '../../types'
+import type { PublicCategory } from '../../server/cafe'
 
 interface Props {
-  categories: Category[]
-  active: string
-  onChange: (id: string) => void
+  categories: Pick<PublicCategory, 'id' | 'name'>[]
+  active: number | 'all'
+  onChange: (id: number | 'all') => void
 }
 
 export function CategoryTabs({ categories, active, onChange }: Props) {

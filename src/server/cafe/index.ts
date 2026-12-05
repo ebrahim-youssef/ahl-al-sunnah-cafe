@@ -1,0 +1,22 @@
+import { createCafeContext, type CafeDeps } from './context'
+import { cafeDetailsOperations } from './cafe-details'
+import { menuOperations } from './menu'
+
+export type { CafeDeps, CafeSecrets, Clock } from './context'
+export type { CafeDetails } from './cafe-details'
+export type { PublicCategory, PublicMenu, PublicMenuItem } from './menu'
+
+/**
+ * The Café application module: every business rule of the café behind one object.
+ * Each area (Menu, Café Details, ...) lives in its own file as `<area>Operations(ctx)`
+ * and is spread in here, so operation names must be unique across areas.
+ */
+export function createCafe(deps: CafeDeps) {
+  const ctx = createCafeContext(deps)
+  return {
+    ...menuOperations(ctx),
+    ...cafeDetailsOperations(ctx),
+  }
+}
+
+export type Cafe = ReturnType<typeof createCafe>

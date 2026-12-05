@@ -3,5 +3,15 @@
   "name": "ahl-al-sunnah-cafe",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  "main": "@tanstack/react-start/server-entry",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ahl-al-sunnah-cafe",
+      // Placeholder that works for local development. Replace it with the id printed by
+      // `wrangler d1 create ahl-al-sunnah-cafe` before deploying.
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

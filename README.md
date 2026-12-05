@@ -15,7 +15,9 @@
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .dev.vars.example .dev.vars   # الأسرار المحلية (SETUP_CODE و IP_HASH_SECRET)
+npm run db:migrate:local         # ينشئ قاعدة D1 المحلية ويضع البيانات المبدئية
+npm run dev                      # http://localhost:3000
 ```
 
 ## البناء والمعاينة والفحص
@@ -26,6 +28,7 @@ npm run preview    # يشغّل النسخة المبنية داخل Workers run
 npx wrangler dev   # بديل: يشغّل النسخة المبنية عبر Wrangler (بعد build)
 npm run typecheck
 npm run lint
+npm test           # اختبارات وحدة Café على D1 محلية (Vitest)
 ```
 
 ## النشر
@@ -38,9 +41,8 @@ npm run deploy     # build ثم wrangler deploy
 
 ## أين أضيف بياناتي الحقيقية؟
 
-- **المنتوِجات:** `src/data/products.ts`
-- **التصنيفات:** `src/data/categories.ts`
-- **اسم/بيانات التواصل:** `src/data/site.ts`
+- **المنيو وبيانات الكافيه:** مخزّنة في قاعدة Cloudflare D1. البيانات المبدئية في `migrations/0001_seed.sql`، وسيعدّلها المالك من لوحة التحكم.
+- **تعديل الجداول:** عدّل `src/server/schema.ts` ثم `npm run db:generate` وأضف ملف الـ migration الناتج.
 - **ربط الفيدباك بـ Backend:** `src/services/feedback.ts` — غيّر قيمة `FEEDBACK_ENDPOINT` عند تجهيز الـ API.
 
 > ملاحظة: لا يحتوي المشروع على منتجات أو أسعار أو بيانات اتصال حقيقية حتى الآن؛_all placeholder data يجب استبدالها قبل النشر الفعلي للكافيه.
@@ -51,7 +53,7 @@ npm run deploy     # build ثم wrangler deploy
 src/
   components/   مكونات قابلة لإعادة الاستخدام
   sections/     أقسام الصفحة
-  data/         بيانات المنيو والإعدادات
+  server/       وحدة Café (قواعد العمل) و schema قاعدة البيانات و server functions
   hooks/        Hooks مخصصة (PWA / Reveal)
   services/     طبقة الربط بـ API
   types/        الأنواع
@@ -59,6 +61,8 @@ src/
   router.tsx
   routeTree.gen.ts  (يُولَّد تلقائيًا عند dev/build)
   styles.css
+test/           اختبارات Vitest لوحدة Café
+migrations/     ملفات SQL لقاعدة D1 (يولّدها drizzle-kit)
 public/
   icons/        أيقونات PWA
   images/       صور الأقسام والمنيو
